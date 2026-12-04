@@ -14,6 +14,6 @@
    (connect-src) in index.html und admin.html eintragen.
    ========================================================== */
 const SUPABASE_KONFIG = Object.freeze({
-  url: "https://DEIN-PROJEKT.supabase.co",
-  publishableKey: "sb_publishable_DEIN-SCHLUESSEL",
+  url: "https://eaexxoxplucektqwssbp.supabase.co",
+  publishableKey: "sb_publishable_LF3BcqQSOaT-IHsFGzOxsQ_TJoslMf8",
 });
