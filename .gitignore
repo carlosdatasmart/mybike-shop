@@ -1,0 +1,12 @@
+# Originalbilder bleiben auf dem eigenen Rechner (Tag 46)
+bilder-original/
+
+# Geheimnisse gehören nie ins Repository
+.env
+.env.*
+*.key
+
+# Systemdateien
+Thumbs.db
+.DS_Store
+__pycache__/

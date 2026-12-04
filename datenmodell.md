@@ -1,0 +1,206 @@
+# Datenmodell MyBike (Tag 47)
+
+Stand: 03.12.2026 · Entwurf von Claude, **von mir geprüft am: ________**
+
+MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
+Änderungen am Datenmodell kommen **zuerst in diese Datei**, dann ins SQL (`supabase/`).
+
+## 1. Überblick
+
+| Tabelle | Inhalt | Quelle im Shop |
+|---|---|---|
+| `products` | Produkte | Produktkarten und Produktseiten |
+| `profiles` | Kundenprofile (Name, Lieferadresse, Rolle) | Registrieren, Mein Konto |
+| `orders` | Bestellungen | Kasse |
+| `order_items` | Bestellpositionen | Warenkorb beim Bestellen |
+| *Login-Dienst* (`auth.users`) | Konten: E-Mail, Passwort **nur als Hashwert** | verwaltet Supabase, nicht unsere Tabelle |
+
+**Nicht in der Datenbank:** Warenkorb (bleibt im Browser bis zur Bestellung), Bilder (Dateien im Projekt,
+in der Tabelle nur Pfad und Alternativtext), Passwörter (nur beim Login-Dienst), Zahlungsdaten (im Kurs wird
+nicht bezahlt), Workshop-Anmeldungen (siehe offene Fragen).
+
+## 2. Tabellen
+
+### products – Produkte
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | text | **Primärschlüssel**; klein, Ziffern, Bindestriche; = Kennung aus dem HTML (`#produkt-…`) | `schaltwerk` |
+| `name` | text | Pflichtfeld, 1–120 Zeichen | Ventaro Trail X12 Schaltwerk |
+| `category` | text | Pflichtfeld | Schaltung |
+| `short_text` | text | kurzer Text für die Produktkarte | Robustes Mountainbike-Schaltwerk … |
+| `description` | text | – | Das Trail X12 Schaltwerk ist ein Klassiker … |
+| `price_cents` | integer | Pflichtfeld, mindestens 0 | 8990 |
+| `image_path` | text | Pflichtfeld | bilder/schaltwerk-trail-x12.webp |
+| `image_alt` | text | Pflichtfeld | Ventaro Trail X12 Schaltwerk am Mountainbike |
+| `details` | jsonb | technische Daten; Standard: leer `{}` | {"Gewicht": "ca. 260 g"} |
+| `active` | boolean | Standard: wahr; falsch = nicht im Shop | true |
+| `created_at` | timestamptz | Standard: jetzt | 2026-12-03 10:00+01 |
+
+### profiles – Kundenprofile
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | uuid | **Primärschlüssel** und **Fremdschlüssel** → `auth.users.id` (1 : 1), wird mit dem Konto gelöscht | 3f2a…-… |
+| `first_name` | text | höchstens 100 Zeichen; darf leer sein | Mia |
+| `last_name` | text | höchstens 100 Zeichen; darf leer sein | Beispiel |
+| `street` | text | höchstens 120 Zeichen | Beispielweg 3 |
+| `postal_code` | text | **Text**, 5 Ziffern oder leer | 01067 |
+| `city` | text | höchstens 80 Zeichen | Musterstadt |
+| `role` | text | `kunde` oder `admin`, Standard `kunde`; ändert nur der Betreiber im SQL Editor | kunde |
+| `created_at` | timestamptz | Standard: jetzt | 2026-12-03 10:05+01 |
+
+Kein Passwort, keine E-Mail-Kopie, kein Geburtsdatum, keine Telefonnummer (Datenminimierung, Art. 5 DSGVO).
+
+### orders – Bestellungen
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**, fortlaufend ab 1001 = Bestellnummer | 1001 |
+| `customer_id` | uuid | **Fremdschlüssel** → `profiles.id`, Pflicht; wird mit dem Kunden gelöscht | 3f2a…-… |
+| `status` | text | `eingegangen`, `versendet` oder `storniert`; Standard `eingegangen` | eingegangen |
+| `shipping_cents` | integer | Versand **zum Bestellzeitpunkt**, mindestens 0 | 490 |
+| `total_cents` | integer | Warenwert plus Versand, mindestens 0 | 3485 |
+| `created_at` | timestamptz | Standard: jetzt | 2026-12-03 11:00+01 |
+
+### order_items – Bestellpositionen
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**, fortlaufend | 1 |
+| `order_id` | bigint | **Fremdschlüssel** → `orders.id`, wird mit der Bestellung gelöscht | 1001 |
+| `product_id` | text | **Fremdschlüssel** → `products.id`; Löschen des Produkts wird verhindert | reifen |
+| `quantity` | integer | 1 bis 10 | 1 |
+| `unit_price_cents` | integer | Preis **zum Kaufzeitpunkt**, mindestens 0 | 2995 |
+| *(order_id, product_id)* | – | jedes Produkt nur einmal je Bestellung | – |
+
+## 3. Schlüssel und Beziehungen
+
+| Beziehung | Art | Lesen in beide Richtungen |
+|---|---|---|
+| Konto – Profil | 1 : 1 | Jedes Konto hat genau ein Profil. Jedes Profil gehört zu genau einem Konto. |
+| Profil – Bestellung | 1 : n | Ein Profil hat keine, eine oder viele Bestellungen. Jede Bestellung gehört zu genau einem Profil. |
+| Bestellung – Position | 1 : n | Eine Bestellung hat mindestens eine Position. Jede Position gehört zu genau einer Bestellung. |
+| Produkt – Position | 1 : n | Ein Produkt steht in keiner, einer oder vielen Positionen. Jede Position nennt genau ein Produkt. |
+| Bestellung – Produkt | **n : m** | aufgelöst über die Zwischentabelle `order_items` |
+
+**Löschregeln:** Konto gelöscht → Profil gelöscht → seine Bestellungen → deren Positionen (Kaskade nur in diese
+Richtung). Ein Produkt, das in einer Bestellung steht, lässt sich nicht löschen: Es wird stattdessen auf
+`active = false` gesetzt.
+
+## 4. ER-Diagramm (Krähenfuß-Notation)
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--|| PROFILES : "hat genau ein"
+    PROFILES ||--o{ ORDERS : "gibt auf"
+    ORDERS ||--|{ ORDER_ITEMS : "besteht aus"
+    PRODUCTS ||--o{ ORDER_ITEMS : "steht in"
+
+    AUTH_USERS {
+        uuid id PK
+        text email
+        text encrypted_password "nur Hashwert"
+    }
+    PROFILES {
+        uuid id PK, FK "= auth.users.id"
+        text first_name
+        text last_name
+        text street
+        text postal_code "Text, 5 Ziffern"
+        text city
+        text role "kunde oder admin"
+        timestamptz created_at
+    }
+    ORDERS {
+        bigint id PK "ab 1001"
+        uuid customer_id FK
+        text status
+        integer shipping_cents
+        integer total_cents
+        timestamptz created_at
+    }
+    ORDER_ITEMS {
+        bigint id PK
+        bigint order_id FK
+        text product_id FK
+        integer quantity "1 bis 10"
+        integer unit_price_cents
+    }
+    PRODUCTS {
+        text id PK "Artikelkennung"
+        text name
+        text category
+        text short_text
+        text description
+        integer price_cents
+        text image_path
+        text image_alt
+        jsonb details
+        boolean active
+        timestamptz created_at
+    }
+```
+
+**So liest du die Linienenden:** `||` genau eins · `o{` keins, eins oder viele · `|{` eins oder viele.
+Am Kasten steht das Höchstens, davor das Mindestens.
+
+## 5. Normalisierung – die vier Prüffragen
+
+| Prüffrage | Antwort |
+|---|---|
+| Steht in einer Zelle mehr als ein Wert (Liste)? | Nein. Adresse ist in Straße, PLZ und Ort geteilt. Ausnahme bewusst: `details` (technische Daten, nur zur Anzeige, nie gefiltert). |
+| Hängt eine Spalte nur von einem Teil des Schlüssels ab? | Nein. Alle Tabellen haben einen einfachen Schlüssel. |
+| Hängt eine Spalte über eine andere Spalte vom Schlüssel ab? | Nein. Produktname und Preis stehen nur in `products`; die Bestellung kennt nur `product_id`. |
+| Steht eine Information an zwei Stellen? | Nur gewollt: `unit_price_cents` hält den Preis **beim Kauf** fest, damit spätere Preisänderungen alte Bestellungen nicht verändern. |
+
+## 6. Rollen-Matrix: Wer darf was?
+
+| Tabelle | Besucher (`anon`) | Kunde (`authenticated`) | Admin (`role = admin`) |
+|---|---|---|---|
+| products | aktive lesen | aktive lesen | alle lesen, anlegen, ändern, löschen |
+| profiles | nichts | eigenes lesen; Name und Adresse ändern (nicht die Rolle) | alle lesen |
+| orders | nichts | eigene lesen | alle lesen |
+| order_items | nichts | eigene lesen | alle lesen |
+
+Geschützt wird **in der Datenbank** (Rechte mit `grant` + Zugriffsregeln mit RLS), nicht auf der Website.
+
+## 7. Beispieldaten (erfunden, Summen geprüft)
+
+**Versandregel (wie im Shop):** 4,90 € (490 Cent); ab 50,00 € Warenwert versandkostenfrei.
+
+### Produkte (aus den Produktseiten)
+
+| id | name | category | price_cents |
+|---|---|---|---|
+| schaltwerk | Ventaro Trail X12 Schaltwerk | Schaltung | 8990 |
+| kurbel | Ventaro Strada R50 Kurbelgarnitur | Antrieb | 13900 |
+| reifen | Asfaltia Veloce 2 Rennradreifen | Reifen | 2995 |
+| sattel | Sellwood S17 Ledersattel | Sattel | 11900 |
+| kassette | Kassette & Kette – Verschleiß-Set | Antrieb | 4990 |
+
+### Personen (nur als Beispiel, nicht im SQL – Konten entstehen beim Registrieren)
+
+| Person | E-Mail | Rolle |
+|---|---|---|
+| Mia Beispiel | mia@example.org | kunde |
+| Jonas Muster | jonas@example.org | kunde |
+| Alex Admin | admin@example.org | admin |
+
+### Bestellungen
+
+| Bestellung | Kunde | Positionen | Warenwert | Versand | Summe |
+|---|---|---|---|---|---|
+| 1001 | Mia Beispiel | 1 × reifen à 2995 | 2995 | 490 | **3485** |
+| 1002 | Mia Beispiel | 1 × schaltwerk à 8990 + 2 × reifen à 2995 | 14980 | 0 (ab 5000) | **14980** |
+| 1003 | Jonas Muster | 1 × kassette à 4990 | 4990 | 490 (unter 5000) | **5480** |
+
+Geprüft: 2995 + 490 = 3485 · 8990 + 5990 = 14980 ≥ 5000 → kein Versand · 4990 < 5000 → 4990 + 490 = 5480.
+
+## 8. Offene Fragen
+
+1. **Workshop „Baue dein eigenes Fahrrad“:** Sollen Anmeldungen in die Datenbank (eigene Tabelle)? Bisher nein.
+2. **Bestellen als Gast (Bonus Tag 48):** Dann braucht `orders` Platz für Name und Adresse ohne Konto,
+   und `customer_id` wäre nicht mehr Pflicht. Erst hier planen, dann SQL.
+3. **Kassette & Kette:** Die Gangzahl (9-, 10- oder 11-fach) ist heute ein Hinweis. Später eigene Varianten?
+4. **Ereignisse/Statistik (Donnerstag):** eigene Tabelle `events` ohne Bezug zu Kunden, Löschen nach 30 Tagen.
