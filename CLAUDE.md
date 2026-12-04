@@ -5,6 +5,13 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 
 ## Aufbau
 - `website/` – die Website für GitHub Pages (eine Datei `index.html`, Ansichten über `#…`)
+  - `css/shop.css` – Aussehen für alle Seiten; `js/shop.js` – Shop, Warenkorb, Kasse, Ansichten
+  - `js/supabase-config.js` – Project URL + Publishable Key (sonst nichts)
+  - `js/db-client.js` – Supabase-Client und deutsche Fehlermeldungen
+  - `js/datenbank.js` – Produkte aus `products` laden (DB überschreibt HTML, ohne DB: Kaufen gesperrt)
+  - `js/konto.js` – Registrieren, Anmelden, Mein Konto (`#anmelden`, `#konto`)
+  - `admin.html` + `js/admin.js` – Verwaltung für die Rolle admin (nicht im Menü, noindex)
+  - `js/vendor/supabase.js` – supabase-js 2.119.2 (MIT, Lizenz daneben), kein CDN
 - `website/bilder/` – fertige Bilder (WebP, höchstens 300 KB, Breite und Höhe im HTML)
 - `bilder-original/` – heruntergeladene/erzeugte Originale, **nicht im Repository**
 - `bildliste.md` – Herkunft, Lizenz und Alternativtext jedes Bildes
@@ -19,6 +26,8 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
   sichtbaren Bereichs `loading="lazy"`. Jedes neue Bild zuerst in `bildliste.md` eintragen.
 - KI-Bilder direkt am Bild als „KI-generiert“ kennzeichnen (`<body data-ki-bilder="an">`)
   und im Bildnachweis mit Anbieter, Tarif und Datum aufführen.
+- Kein Inline-JavaScript und kein Inline-CSS: Die Content-Security-Policy in `index.html` und
+  `admin.html` erlaubt nur eigene Dateien. Neue Supabase-Adresse dort in `connect-src` eintragen.
 - Supabase: In die Website darf nur die **Project URL** und der **Publishable Key**
   (`sb_publishable_…`). Der **Secret Key** (`sb_secret_…`) und das **Datenbank-Passwort**
   kommen nie in die Website, nie ins Repository, nie in den Browser und nie in den Chat.

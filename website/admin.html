@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sicherheitsregeln wie in index.html (Project URL passend zu js/supabase-config.js) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://DEIN-PROJEKT.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <!-- Suchmaschinen: diese Seite nicht aufnehmen -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>Verwaltung – MyBike</title>
+  <link rel="stylesheet" href="css/shop.css">
+</head>
+<body>
+  <!--
+    Verwaltung für die Rolle admin. Nicht im Menü verlinkt.
+    Versteckt ist nicht geschützt: Was jemand lesen oder ändern darf,
+    entscheidet die Datenbank (grant + RLS). Diese Seite zeigt nur an.
+  -->
+  <header class="verwaltung-kopf">
+    <a href="index.html">← Zum Shop</a>
+    <strong>MyBike – Verwaltung</strong>
+    <button class="button button-rahmen" type="button" id="abmelden-button" hidden>Abmelden</button>
+  </header>
+
+  <main class="verwaltung">
+    <h1>Verwaltung</h1>
+    <p id="status" role="status">Zugriff wird geprüft …</p>
+
+    <div id="admin-bereich" hidden>
+      <h2>Produkte</h2>
+      <p class="hinweis-klein">Preis in Euro (z. B. 89,90). „Im Shop“ aus: Das Produkt verschwindet aus dem Shop.</p>
+      <div class="tabelle-rahmen">
+        <table>
+          <thead>
+            <tr><th scope="col">Produkt</th><th scope="col">Preis (€)</th><th scope="col">Im Shop</th><th scope="col"><span class="sr-only">Aktion</span></th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody id="produkt-zeilen"></tbody>
+        </table>
+      </div>
+
+      <h2>Kundenkonten</h2>
+      <div class="tabelle-rahmen">
+        <table>
+          <thead>
+            <tr><th scope="col">Name</th><th scope="col">Ort</th><th scope="col">Rolle</th></tr>
+          </thead>
+          <tbody id="konto-zeilen"></tbody>
+        </table>
+      </div>
+      <p class="hinweis-klein">Rollen werden nur im Supabase SQL Editor vergeben (supabase/admin.sql).</p>
+    </div>
+  </main>
+
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/db-client.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
