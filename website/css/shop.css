@@ -1167,3 +1167,33 @@ body[data-ki-bilder="an"] .ki-hinweis { display: block; }
 .verwaltung-kopf a { text-decoration: none; }
 /* Nur für Screenreader sichtbar */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+
+/* ---------- Statistik-Banner (js/statistik.js) ---------- */
+.statistik-banner {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: min(720px, calc(100vw - 24px)); max-height: 80vh; overflow-y: auto;
+  background: var(--karte); color: #f2f2f2;
+  border: 1px solid var(--gold); border-radius: 10px;
+  padding: 18px 20px; z-index: 70; box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+}
+.statistik-banner[hidden] { display: none; }
+.statistik-banner h2 { color: var(--gold-hell); font-size: 1.15rem; margin: 0 0 8px; text-align: left; }
+.statistik-banner p { font-size: 0.9rem; line-height: 1.5; margin: 0 0 10px; }
+.statistik-status { font-weight: bold; }
+/* Beide Knöpfe gleich groß und gleich auffällig */
+.statistik-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.statistik-knoepfe .button { width: 100%; }
+.link-knopf {
+  background: none; border: none; padding: 0; font: inherit; color: inherit;
+  text-decoration: underline; cursor: pointer;
+}
+.datenschutz h2 { text-align: left; color: var(--gold-hell); font-size: 1.3rem; margin: 26px 0 10px; }
+.datenschutz h3 { color: var(--gold-hell); font-size: 1.05rem; margin: 18px 0 6px; }
+.datenschutz ul { margin: 0 0 10px 1.2em; }
+
+/* ---------- Dashboard (dashboard.html) ---------- */
+.kennzahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 16px 0; }
+.kennzahl { background: var(--karte); border: 1px solid var(--gold-dunkel); border-radius: 8px; padding: 14px; }
+.kennzahl-wert { display: block; font-size: 1.8rem; font-weight: bold; color: var(--gold-hell); }
+.kennzahl-name { display: block; font-size: 0.9rem; opacity: 0.85; }

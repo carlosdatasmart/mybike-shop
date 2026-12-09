@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sicherheitsregeln wie in index.html (Project URL passend zu js/supabase-config.js) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://eaexxoxplucektqwssbp.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <!-- Suchmaschinen: diese Seite nicht aufnehmen -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>Statistik – MyBike</title>
+  <link rel="stylesheet" href="css/shop.css">
+</head>
+<body>
+  <!--
+    Statistik-Dashboard für die Rolle admin. Nicht im Kundenmenü verlinkt
+    und ohne js/statistik.js: Diese Seite wird selbst nicht gezählt.
+    Versteckt ist nicht geschützt: Die Zahlen liefert die Datenbank nur
+    dem Admin (RLS auf events + dashboard_kennzahlen mit security invoker).
+  -->
+  <header class="verwaltung-kopf">
+    <a href="admin.html">← Zur Verwaltung</a>
+    <strong>MyBike – Statistik</strong>
+    <button class="button button-rahmen" type="button" id="abmelden-button" hidden>Abmelden</button>
+  </header>
+
+  <main class="verwaltung">
+    <h1>Statistik der letzten 30 Tage</h1>
+    <p id="status" role="status">Zugriff wird geprüft …</p>
+
+    <div id="dashboard-bereich" hidden>
+      <div class="kennzahlen">
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-sitzungen">–</span><span class="kennzahl-name">Sitzungen</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-seitenaufrufe">–</span><span class="kennzahl-name">Seitenaufrufe</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-produktaufrufe">–</span><span class="kennzahl-name">Produktaufrufe</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-warenkorb-rate">–</span><span class="kennzahl-name">Warenkorb-Rate</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-bestellungen">–</span><span class="kennzahl-name">Bestellungen (Demo)</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-umsatz">–</span><span class="kennzahl-name">Umsatz (Demo)</span></p>
+      </div>
+      <p class="hinweis-klein">Warenkorb-Rate = Anteil der Sitzungen, in denen mindestens einmal etwas in den Warenkorb gelegt wurde.
+        Gezählt wird nur, wer im Banner zugestimmt hat. Ereignisse werden nach 30 Tagen automatisch gelöscht.</p>
+
+      <h2>Meistgesehene Produkte</h2>
+      <div class="tabelle-rahmen">
+        <table>
+          <thead>
+            <tr><th scope="col">Platz</th><th scope="col">Produkt</th><th scope="col">Aufrufe</th></tr>
+          </thead>
+          <tbody id="top-zeilen"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/db-client.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

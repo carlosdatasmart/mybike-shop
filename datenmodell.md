@@ -13,6 +13,7 @@ MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
 | `profiles` | Kundenprofile (Name, Lieferadresse, Rolle) | Registrieren, Mein Konto |
 | `orders` | Bestellungen | Kasse |
 | `order_items` | Bestellpositionen | Warenkorb beim Bestellen |
+| `events` | Statistik-Ereignisse, **ohne Personenbezug**, nur mit Einwilligung | `js/statistik.js` |
 | *Login-Dienst* (`auth.users`) | Konten: E-Mail, Passwort **nur als Hashwert** | verwaltet Supabase, nicht unsere Tabelle |
 
 **Nicht in der Datenbank:** Warenkorb (bleibt im Browser bis zur Bestellung), Bilder (Dateien im Projekt,
@@ -74,6 +75,23 @@ Kein Passwort, keine E-Mail-Kopie, kein Geburtsdatum, keine Telefonnummer (Daten
 | `unit_price_cents` | integer | Preis **zum Kaufzeitpunkt**, mindestens 0 | 2995 |
 | *(order_id, product_id)* | – | jedes Produkt nur einmal je Bestellung | – |
 
+### events – Statistik-Ereignisse (Stand 08.12.2026)
+
+Nur nach Einwilligung im Banner. **Kein Bezug zu Konto, Profil oder Bestellung:** keine E-Mail, keine
+Konto-ID, keine IP-Adresse. Wird nach **30 Tagen** automatisch gelöscht (pg_cron, täglich).
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**, fortlaufend | 1 |
+| `created_at` | timestamptz | Standard: jetzt; die Website kann den Wert **nicht** selbst setzen | 2026-12-08 10:00+01 |
+| `event_name` | text | Pflicht; nur `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `begin_checkout`, `purchase` (Namen wie Google Analytics) | view_item |
+| `session_id` | uuid | Pflicht; Zufallswert, neu nach 30 Minuten ohne Aktivität | 9b1e…-… |
+| `page` | text | Ansicht der Website (`#…`), höchstens 41 Zeichen | #produkt-reifen |
+| `product_id` | text | Artikelkennung wie `products.id`; **bewusst kein Fremdschlüssel** (Statistik bleibt, auch wenn ein Produkt gelöscht wird) | reifen |
+| `quantity` | integer | 1 bis 10 oder leer | 1 |
+| `value_cents` | integer | Wert in Cent, mindestens 0, oder leer | 2995 |
+| `ab_variant` | text | Variante eines A/B-Tests, sonst leer (zurzeit kein Test) | – |
+
 ## 3. Schlüssel und Beziehungen
 
 | Beziehung | Art | Lesen in beide Richtungen |
@@ -83,6 +101,8 @@ Kein Passwort, keine E-Mail-Kopie, kein Geburtsdatum, keine Telefonnummer (Daten
 | Bestellung – Position | 1 : n | Eine Bestellung hat mindestens eine Position. Jede Position gehört zu genau einer Bestellung. |
 | Produkt – Position | 1 : n | Ein Produkt steht in keiner, einer oder vielen Positionen. Jede Position nennt genau ein Produkt. |
 | Bestellung – Produkt | **n : m** | aufgelöst über die Zwischentabelle `order_items` |
+
+`events` hat **keine Beziehung** zu anderen Tabellen (gewollt: kein Personenbezug).
 
 **Löschregeln:** Konto gelöscht → Profil gelöscht → seine Bestellungen → deren Positionen (Kaskade nur in diese
 Richtung). Ein Produkt, das in einer Bestellung steht, lässt sich nicht löschen: Es wird stattdessen auf
@@ -127,6 +147,17 @@ erDiagram
         integer quantity "1 bis 10"
         integer unit_price_cents
     }
+    EVENTS {
+        bigint id PK
+        timestamptz created_at
+        text event_name "6 erlaubte Namen"
+        uuid session_id "Zufall, 30 Min."
+        text page
+        text product_id "kein FK"
+        integer quantity
+        integer value_cents
+        text ab_variant
+    }
     PRODUCTS {
         text id PK "Artikelkennung"
         text name
@@ -162,6 +193,10 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | profiles | nichts | eigenes lesen; Name und Adresse ändern (nicht die Rolle) | alle lesen |
 | orders | nichts | eigene lesen | alle lesen |
 | order_items | nichts | eigene lesen | alle lesen |
+| events | nur einfügen (erlaubte Namen) | nur einfügen (erlaubte Namen) | alle lesen; Dashboard-Kennzahlen |
+
+Ändern oder Löschen von `events` ist über die Website **für niemanden** möglich, auch nicht für den Admin.
+Gelöscht wird nur automatisch nach 30 Tagen in der Datenbank.
 
 Geschützt wird **in der Datenbank** (Rechte mit `grant` + Zugriffsregeln mit RLS), nicht auf der Website.
 
@@ -203,4 +238,4 @@ Geprüft: 2995 + 490 = 3485 · 8990 + 5990 = 14980 ≥ 5000 → kein Versand · 
 2. **Bestellen als Gast (Bonus Tag 48):** Dann braucht `orders` Platz für Name und Adresse ohne Konto,
    und `customer_id` wäre nicht mehr Pflicht. Erst hier planen, dann SQL.
 3. **Kassette & Kette:** Die Gangzahl (9-, 10- oder 11-fach) ist heute ein Hinweis. Später eigene Varianten?
-4. **Ereignisse/Statistik (Donnerstag):** eigene Tabelle `events` ohne Bezug zu Kunden, Löschen nach 30 Tagen.
+4. ~~Ereignisse/Statistik~~ – erledigt am 08.12.2026: Tabelle `events` (siehe oben), SQL in `supabase/tracking.sql`.

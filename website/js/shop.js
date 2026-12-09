@@ -199,6 +199,9 @@ function hinzufuegen(id, menge = 1) {
   }
 
   speichern(warenkorb);
+  if (hinzugefuegt > 0) {
+    messeEreignis("add_to_cart", { produkt: id, menge: hinzugefuegt, wertCent: KATALOG[id].preisCent * hinzugefuegt });
+  }
   return hinzugefuegt;   // wie viele Stück tatsächlich dazugekommen sind
 }
 
@@ -206,12 +209,25 @@ function mengeAendern(id, neueMenge) {
   const warenkorb = laden();
   const eintrag = warenkorb.find((e) => e.id === id);
   if (!eintrag) return;
+  const vorher = eintrag.menge;
   eintrag.menge = Math.max(1, Math.min(neueMenge, MAX_MENGE));
   speichern(warenkorb);
+  const unterschied = eintrag.menge - vorher;
+  if (unterschied !== 0) {
+    const menge = Math.abs(unterschied);
+    messeEreignis(unterschied > 0 ? "add_to_cart" : "remove_from_cart",
+      { produkt: id, menge, wertCent: eintrag.preisCent * menge });
+  }
 }
 
 function entfernen(id) {
-  speichern(laden().filter((e) => e.id !== id));
+  const warenkorb = laden();
+  const eintrag = warenkorb.find((e) => e.id === id);
+  speichern(warenkorb.filter((e) => e.id !== id));
+  if (eintrag) {
+    messeEreignis("remove_from_cart",
+      { produkt: id, menge: Math.min(eintrag.menge, MAX_MENGE), wertCent: eintrag.preisCent * eintrag.menge });
+  }
 }
 
 function leeren() {
@@ -495,6 +511,7 @@ function zeigeKasse() {
 
   // Summen (inkl. Glücksrad-Rabatt)
   fuelleSummen(document.getElementById("kasse-summen"), warenkorb);
+  messeEreignis("begin_checkout", { wertCent: gesamtsumme(warenkorb) });
 
   aktualisiereZahlart();
 }
@@ -555,6 +572,7 @@ function demoBestellung(warenkorb, zahlart) {
   const gesamt = b.gesamt;
   const nummer = "DEMO-" + Date.now().toString().slice(-6);
 
+  messeEreignis("purchase", { wertCent: gesamt });   // nur der Betrag, keine Bestelldaten
   leeren();   // Warenkorb im localStorage löschen
 
   // Glücksrad-Rabatt gilt nur einmal: als eingelöst markieren
@@ -589,7 +607,7 @@ function demoBestellung(warenkorb, zahlart) {
     box.append(element("p", null, `Beispiel: ${paybackPunkte(gesamt)} PAYBACK-Punkte (in der Demo nicht gutgeschrieben)`));
   }
   box.append(element("p", "hinweis-klein",
-    "Dies war eine Demo-Bestellung. Es wurde nichts gekauft, nichts bezahlt und keine Daten wurden übertragen."));
+    "Dies war eine Demo-Bestellung. Es wurde nichts gekauft, nichts bezahlt und keine Bestelldaten wurden übertragen."));
 
   const weiter = element("a", "button", "Weiter einkaufen");
   weiter.href = "#produkte";
@@ -881,6 +899,13 @@ function zeigeAnsicht() {
     if (link.dataset.menue === aktiv) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
+
+  // Statistik (nur mit Einwilligung, siehe js/statistik.js)
+  messeEreignis("page_view");
+  if (istUnterseite && ziel.startsWith("produkt-")) {
+    const produkt = ziel.slice("produkt-".length);
+    if (KATALOG[produkt]) messeEreignis("view_item", { produkt, wertCent: KATALOG[produkt].preisCent });
+  }
 }
 
 window.addEventListener("hashchange", zeigeAnsicht);
