@@ -1723,6 +1723,28 @@
       und die Sitzungsnummer wird aus deinem Browser gelöscht. Bereits gespeicherte Ereignisse lassen sich keiner Person
       zuordnen und werden nach spätestens 30 Tagen gelöscht.</p>
     <p><button type="button" class="button button-rahmen" data-statistik-einstellungen>Statistik-Einstellungen öffnen</button></p>
+
+    <h2>Chat-Assistent „Radl“ (KI)</h2>
+    <h3>Was passiert, wenn du chattest?</h3>
+    <p>Der Chat unten rechts ist ein <strong>KI-Assistent</strong>. Die Antworten erzeugt das KI-Modell Claude
+      (Anbieter: Anthropic). Sie können falsch oder unvollständig sein – verbindlich sind die Angaben im Shop.
+      Der Chat startet erst, wenn du den Hinweis im Chatfenster bestätigst.</p>
+    <p>Deine Frage und die letzten Nachrichten des Gesprächs (höchstens 10) gehen über unsere Server-Funktion bei
+      Supabase (Frankfurt am Main) an Anthropic. Anthropic verarbeitet die Texte, um die Antwort zu erzeugen.
+      Der API-Schlüssel dafür liegt nur auf dem Server, nie in deinem Browser.</p>
+    <h3>Was wird gespeichert?</h3>
+    <p>Zu jeder Antwort speichern wir: Frage und Antwort, eine zufällige Gesprächsnummer, die Nummer der Frage,
+      Zeitpunkt, Antwortzeit, verbrauchte Tokens und Kosten, Status, KI-Modell, Version der Anweisung, die
+      aufgerufene Ansicht (z. B. <code>#start</code>) und ob du ein Handy oder einen Computer nutzt.
+      <strong>Nicht</strong> gespeichert werden Name, Konto, IP-Adresse oder Cookies. E-Mail-Adressen, Telefonnummern
+      und IBAN in deinen Texten werden vor dem Speichern unkenntlich gemacht.
+      <strong>Bitte gib trotzdem keine persönlichen Daten in den Chat ein.</strong></p>
+    <h3>Wozu, wie lange, Rechtsgrundlage?</h3>
+    <p>Wir nutzen das Protokoll, um Kosten und Fehler zu überwachen und die Antworten zu verbessern. Frage und Antwort
+      werden nach <strong>30 Tagen automatisch gelöscht</strong>; übrig bleiben nur Zahlen (Tokens, Kosten, Status).
+      Einsehen kann das Protokoll nur der Betreiber (Rolle Admin). Grundlage ist dein Wunsch, den Chat zu nutzen
+      (Art. 6 Abs. 1 lit. b DSGVO) und unser Interesse an einem sicheren, bezahlbaren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).
+      Wenn du den Chat nicht nutzt, wird nichts gesendet. Fragen dazu: info@mybike.example.</p>
     <p class="zurueck"><a href="#start">← Zur Startseite</a></p>
   </main>
 
@@ -1759,6 +1781,38 @@
   </section>
 
 
+  <!-- Chat-Assistent „Radl“ (js/chat-widget.js). KI-Hinweis vor der ersten Frage (KI-Verordnung Art. 50). -->
+  <button type="button" class="chat-start" id="chat-start" aria-expanded="false" aria-controls="chat-fenster" hidden>💬 Fragen? Chat</button>
+  <section class="chat-fenster" id="chat-fenster" aria-labelledby="chat-titel" hidden>
+    <div class="chat-kopf">
+      <h2 id="chat-titel">Radl – KI-Assistent</h2>
+      <button type="button" class="chat-schliessen" id="chat-schliessen" aria-label="Chat schließen">×</button>
+    </div>
+    <div class="chat-hinweis" id="chat-hinweis">
+      <p><strong>Du chattest mit einer KI.</strong> Die Antworten erzeugt ein KI-Modell (Claude von Anthropic).
+        Sie können falsch sein – prüfe wichtige Angaben im Shop.</p>
+      <p>Bitte gib <strong>keine persönlichen Daten</strong> ein (Name, Adresse, E-Mail, Telefon, Bankdaten).
+        Fragen und Antworten werden <strong>30 Tage gespeichert</strong>, ohne Bezug zu deinem Konto.
+        <a href="#datenschutz">Mehr in der Datenschutzerklärung</a></p>
+      <button type="button" class="button" id="chat-verstanden">Verstanden – Chat starten</button>
+    </div>
+    <div class="chat-verlauf" id="chat-verlauf" aria-live="polite" hidden></div>
+    <div class="chat-schnell" id="chat-schnell" hidden>
+      <button type="button">Was kostet der Versand?</button>
+      <button type="button">Wie funktioniert das Glücksrad?</button>
+      <button type="button">Wo ist meine Bestellung?</button>
+    </div>
+    <form class="chat-eingabe" id="chat-formular" hidden>
+      <label for="chat-text" class="sr-only">Deine Frage an Radl</label>
+      <textarea id="chat-text" maxlength="500" rows="2" placeholder="Deine Frage …" required></textarea>
+      <div class="chat-fuss">
+        <span class="chat-zaehler" id="chat-zaehler" aria-live="off">0 / 500</span>
+        <button type="submit" class="button" id="chat-senden">Senden</button>
+      </div>
+    </form>
+  </section>
+
+
   <!-- Kurze Hinweismeldung, wird per JavaScript gefüllt -->
   <div class="meldung" id="meldung" role="status" aria-live="polite"></div>
 
@@ -1772,6 +1826,7 @@
   <script src="js/shop.js"></script>
   <script src="js/datenbank.js"></script>
   <script src="js/konto.js"></script>
+  <script src="js/chat-widget.js"></script>
 
 </body>
 </html>

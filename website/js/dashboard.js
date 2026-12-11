@@ -58,6 +58,25 @@
     });
   }
 
+  // Chat-Kennzahlen (Funktion chat_kennzahlen aus supabase/chat_protokoll.sql)
+  async function zeigeChat() {
+    const chatStatus = document.getElementById("chat-status");
+    const { data: c, error } = await db.rpc("chat_kennzahlen", { tage: 30 });
+    if (error || !c) {
+      console.warn("Chat-Kennzahlen:", error);
+      chatStatus.textContent = "Chat-Zahlen nicht verfügbar. Ist supabase/chat_protokoll.sql ausgeführt?";
+      chatStatus.hidden = false;
+      return;
+    }
+    const usd = new Intl.NumberFormat("de-DE", { style: "currency", currency: "USD", maximumFractionDigits: 4 });
+    setze("wert-chat-gespraeche", zahl.format(c.gespraeche));
+    setze("wert-chat-antworten", zahl.format(c.antworten));
+    setze("wert-chat-kosten", usd.format(c.kosten_usd));
+    setze("wert-chat-tokens", `${zahl.format(c.input_tokens)} / ${zahl.format(c.output_tokens)}`);
+    setze("wert-chat-zeit", c.antworten > 0 ? `${zahl.format(c.antwortzeit_ms / 1000)} s` : "–");
+    setze("wert-chat-probleme", `${zahl.format(c.fehler)} / ${zahl.format(c.abgelehnt)} / ${zahl.format(c.gekuerzt)}`);
+  }
+
   async function start() {
     if (!db) {
       status.textContent = "Keine Verbindung zur Datenbank: Bitte js/supabase-config.js prüfen.";
@@ -82,6 +101,7 @@
     status.textContent = `Angemeldet als Admin. Stand: ${new Date().toLocaleString("de-DE")}.`;
     zeigeKennzahlen(kennzahlen);
     bereich.hidden = false;
+    await zeigeChat();
   }
 
   abmeldenButton.addEventListener("click", async () => {

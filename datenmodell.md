@@ -1,6 +1,6 @@
 # Datenmodell MyBike (Tag 47)
 
-Stand: 03.12.2026 · Entwurf von Claude, **von mir geprüft am: ________**
+Stand: 03.12.2026, ergänzt 08.12. (events) und 10.12.2026 (chat_protokoll) · Entwurf von Claude, **von mir geprüft am: ________**
 
 MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
 Änderungen am Datenmodell kommen **zuerst in diese Datei**, dann ins SQL (`supabase/`).
@@ -14,6 +14,7 @@ MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
 | `orders` | Bestellungen | Kasse |
 | `order_items` | Bestellpositionen | Warenkorb beim Bestellen |
 | `events` | Statistik-Ereignisse, **ohne Personenbezug**, nur mit Einwilligung | `js/statistik.js` |
+| `chat_protokoll` | eine Zeile je Chatbot-Antwort: Kosten, Tokens, Status; Texte maskiert und nach 30 Tagen gelöscht | Edge Function `chat` |
 | *Login-Dienst* (`auth.users`) | Konten: E-Mail, Passwort **nur als Hashwert** | verwaltet Supabase, nicht unsere Tabelle |
 
 **Nicht in der Datenbank:** Warenkorb (bleibt im Browser bis zur Bestellung), Bilder (Dateien im Projekt,
@@ -92,6 +93,32 @@ Konto-ID, keine IP-Adresse. Wird nach **30 Tagen** automatisch gelöscht (pg_cro
 | `value_cents` | integer | Wert in Cent, mindestens 0, oder leer | 2995 |
 | `ab_variant` | text | Variante eines A/B-Tests, sonst leer (zurzeit kein Test) | – |
 
+### chat_protokoll – Chatbot-Protokoll (Stand 10.12.2026)
+
+Eine Zeile **je Antwort** des Chatbots. Geschrieben wird **nur** von der Edge Function `chat` auf dem
+Server (nicht von der Website). **Kein Bezug zu Konto oder Profil.** E-Mail-Adressen, Telefonnummern
+und IBAN werden vor dem Speichern durch `[E-Mail]`, `[Telefon]`, `[IBAN]` ersetzt. Frage und Antwort
+werden nach **30 Tagen** geleert (pg_cron); die Zahlen (Tokens, Kosten) bleiben für die Kostenübersicht.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**, fortlaufend | 1 |
+| `created_at` | timestamptz | Standard: jetzt | 2026-12-10 14:00+01 |
+| `conversation_id` | uuid | Pflicht; Zufallswert je geöffnetem Chat, nicht mit einem Konto verknüpft | 5c0d…-… |
+| `question_no` | integer | Pflicht; 1, 2, 3 … innerhalb des Gesprächs, 1 bis 200 | 2 |
+| `question` | text | Frage, **maskiert**, höchstens 500 Zeichen; nach 30 Tagen leer | Was kostet der Versand? |
+| `answer` | text | Antwort, **maskiert**, höchstens 4000 Zeichen; nach 30 Tagen leer | Der Versand kostet 4,90 € … |
+| `input_tokens` | integer | mindestens 0 | 1450 |
+| `output_tokens` | integer | mindestens 0 | 62 |
+| `cost_usd` | numeric(10,6) | berechnete Kosten in US-Dollar, mindestens 0 | 0.000176 |
+| `status` | text | `ok`, `gekuerzt` (Antwort an der Grenze abgeschnitten), `abgelehnt` (Sicherheitsfilter) oder `fehler` | ok |
+| `error_code` | text | kurzer Fehlercode oder leer, höchstens 40 Zeichen | rate_limit |
+| `response_ms` | integer | Antwortzeit in Millisekunden, mindestens 0 | 1830 |
+| `model` | text | Pflicht; KI-Modell | claude-haiku-5-5 |
+| `prompt_version` | text | Pflicht; Version der Systemanweisung (`chatbot-regeln.md`) | v1-2026-12-10 |
+| `page` | text | Ansicht der Website (`#…`), höchstens 41 Zeichen | #produkt-sattel |
+| `device` | text | `mobil` oder `desktop` | mobil |
+
 ## 3. Schlüssel und Beziehungen
 
 | Beziehung | Art | Lesen in beide Richtungen |
@@ -102,7 +129,7 @@ Konto-ID, keine IP-Adresse. Wird nach **30 Tagen** automatisch gelöscht (pg_cro
 | Produkt – Position | 1 : n | Ein Produkt steht in keiner, einer oder vielen Positionen. Jede Position nennt genau ein Produkt. |
 | Bestellung – Produkt | **n : m** | aufgelöst über die Zwischentabelle `order_items` |
 
-`events` hat **keine Beziehung** zu anderen Tabellen (gewollt: kein Personenbezug).
+`events` und `chat_protokoll` haben **keine Beziehung** zu anderen Tabellen (gewollt: kein Personenbezug).
 
 **Löschregeln:** Konto gelöscht → Profil gelöscht → seine Bestellungen → deren Positionen (Kaskade nur in diese
 Richtung). Ein Produkt, das in einer Bestellung steht, lässt sich nicht löschen: Es wird stattdessen auf
@@ -158,6 +185,24 @@ erDiagram
         integer value_cents
         text ab_variant
     }
+    CHAT_PROTOKOLL {
+        bigint id PK
+        timestamptz created_at
+        uuid conversation_id "Zufall je Chat"
+        integer question_no
+        text question "maskiert, 30 Tage"
+        text answer "maskiert, 30 Tage"
+        integer input_tokens
+        integer output_tokens
+        numeric cost_usd
+        text status
+        text error_code
+        integer response_ms
+        text model
+        text prompt_version
+        text page
+        text device
+    }
     PRODUCTS {
         text id PK "Artikelkennung"
         text name
@@ -194,9 +239,13 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | orders | nichts | eigene lesen | alle lesen |
 | order_items | nichts | eigene lesen | alle lesen |
 | events | nur einfügen (erlaubte Namen) | nur einfügen (erlaubte Namen) | alle lesen; Dashboard-Kennzahlen |
+| chat_protokoll | nichts | nichts | alle lesen; Chat-Kennzahlen im Dashboard |
 
 Ändern oder Löschen von `events` ist über die Website **für niemanden** möglich, auch nicht für den Admin.
 Gelöscht wird nur automatisch nach 30 Tagen in der Datenbank.
+
+`chat_protokoll` schreibt **nur** die Edge Function `chat` auf dem Server (mit dem dort hinterlegten
+Service-Schlüssel, der nie in die Website kommt). Die Website selbst kann die Tabelle weder lesen noch beschreiben.
 
 Geschützt wird **in der Datenbank** (Rechte mit `grant` + Zugriffsregeln mit RLS), nicht auf der Website.
 

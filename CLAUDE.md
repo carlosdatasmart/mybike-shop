@@ -13,12 +13,16 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
   - `admin.html` + `js/admin.js` – Verwaltung für die Rolle admin (nicht im Menü, noindex)
   - `dashboard.html` + `js/dashboard.js` – Statistik für die Rolle admin (nicht im Menü, noindex, wird nicht gezählt)
   - `js/statistik.js` – Einwilligungsbanner und `messeEreignis()` (vor `shop.js` laden)
+  - `js/chat-widget.js` – Chat-Assistent „Radl“ (Fenster in `index.html`, Stil in `shop.css`)
   - `js/vendor/supabase.js` – supabase-js 2.119.2 (MIT, Lizenz daneben), kein CDN
 - `website/bilder/` – fertige Bilder (WebP, höchstens 300 KB, Breite und Höhe im HTML)
 - `bilder-original/` – heruntergeladene/erzeugte Originale, **nicht im Repository**
 - `bildliste.md` – Herkunft, Lizenz und Alternativtext jedes Bildes
 - `datenmodell.md` – Tabellen, ER-Diagramm, Rollen-Matrix
 - `supabase/` – `schema.sql`, `seed.sql`, `admin.sql`, `tracking.sql` (Tabelle `events`, Dashboard, 30-Tage-Löschung)
+  - `chat_protokoll.sql` – Protokoll des Chatbots (RLS, Maskierung, 30-Tage-Löschung der Texte)
+  - `functions/chat/index.ts` – Edge Function zwischen Chat-Widget und Claude (Systemanweisung, Kostenbremse, CORS)
+- `chatbot-regeln.md` – **Original** der Systemanweisung, zehn Kundenfragen, sechs Testfragen
 - `tools/bilder_vorbereiten.py` – macht aus Originalen fertige Bilder
 
 ## Regeln
@@ -49,3 +53,19 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
   und in `statistik.js`, dann in der Datenschutzerklärung (`#datenschutz`).
 - `dashboard.html` und `admin.html` laden `statistik.js` nicht (werden nicht gezählt).
 - **Nie den Secret Key (`sb_secret_…`) in die Website**, auch nicht fürs Dashboard: Geschützt wird über RLS.
+
+## Chatbot (Tag 53)
+- **Der API-Schlüssel (`ANTHROPIC_API_KEY`) steht nur in Supabase** (Edge Functions → Secrets).
+  Nie in eine Datei, nie in die Website, nie ins Repository, nie in den Chat, nie in einen Screenshot.
+- Die Systemanweisung wird **zuerst in `chatbot-regeln.md`** geändert, dann wörtlich in
+  `supabase/functions/chat/index.ts` (`SYSTEMANWEISUNG`) kopiert, dann `PROMPT_VERSION` in beiden erhöht.
+  Nur Fakten aus dem Shop, nichts Erfundenes, **nichts Geheimes** in der Anweisung.
+- Modell `claude-haiku-5-5`. Kostenbremse bleibt: höchstens 500 Zeichen je Frage, die letzten 10 Nachrichten,
+  höchstens 400 Tokens je Antwort.
+- CORS nur für `https://carlosdatasmart.github.io`, `localhost` und `127.0.0.1`.
+- `chat_protokoll` schreibt **nur** die Edge Function. Die Website liest und schreibt die Tabelle nie;
+  lesen darf nur der Admin (Dashboard). E-Mail, Telefon und IBAN werden maskiert, Texte nach 30 Tagen geleert.
+- Der KI-Hinweis („Du chattest mit einer KI“, Antworten können falsch sein, keine persönlichen Daten,
+  30 Tage gespeichert, Link zum Datenschutz) erscheint **vor der ersten Frage** und wird nicht entfernt.
+- Das Chat-Fenster muss ab 320 px Breite funktionieren und darf das Statistik-Banner nicht verdecken.
+- Antworten nur als Text einsetzen (`textContent`). Der Chat sendet keine Statistik-Ereignisse.
