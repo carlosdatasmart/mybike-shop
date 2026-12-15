@@ -1,6 +1,6 @@
 # Chatbot-Regeln MyBike (Tag 53)
 
-Stand: 15.12.2026 · Prompt-Version **v4-2026-12-15** (v1 10.12.: nur Deutsch · v2 14.12.: Sprache der Frage · v3: Produkte aus der Datenbank · v4: Kontaktformular, Antwort als JSON) · Entwurf von Claude, **v4 von mir geprüft am: ________** (v2 geprüft am 15.12.2026)
+Stand: 15.12.2026 · Prompt-Version **v4-2026-12-15** (v1 10.12.: nur Deutsch · v2 14.12.: Sprache der Frage · v3: Produkte aus der Datenbank · v4: Kontaktformular, Antwort als JSON) · Entwurf von Claude, **v4 von mir geprüft am: 15.12.2026** (v2 geprüft am 15.12.2026)
 
 Diese Datei ist das **Original** der Systemanweisung. Der Text im Abschnitt 3 wird **wörtlich** in
 `supabase/functions/chat/index.ts` (Konstante `SYSTEMANWEISUNG`) kopiert. Ändern immer zuerst hier,
