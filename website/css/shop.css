@@ -1309,7 +1309,12 @@ body[data-ki-bilder="an"] .ki-hinweis { display: block; }
 .chat-sprach-hinweis p { font-size: 0.85rem; line-height: 1.45; margin: 0 0 8px; }
 .chat-sprach-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
 .chat-sprach-knoepfe .button { flex: 1 1 auto; padding: 7px 10px; font-size: 0.85rem; }
-.chat-sprach-status { flex: 1; font-size: 0.8rem; opacity: 0.85; text-align: right; min-width: 0; }
+/* Status („Ich höre zu …“) in eigener Zeile über Zähler und Knöpfen, damit er nie auf 🎤 liegt */
+.chat-fuss { flex-wrap: wrap; }
+.chat-sprach-status { order: -1; flex: 1 1 100%; font-size: 0.85rem; opacity: 0.9; text-align: left; margin-bottom: 2px; }
+.chat-sprach-status:empty { display: none; }
+.chat-zaehler { margin-right: auto; }
+.chat-mikro { margin-left: 8px; }
 .chat-mikro {
   flex: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; cursor: pointer;
   background: #0b0b0b; color: var(--gold-hell); border: 1px solid var(--gold-dunkel);
