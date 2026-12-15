@@ -30,6 +30,7 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - `chatbot-regeln.md` – **Original** der Systemanweisung, zehn Kundenfragen, sechs Testfragen
 - `datenfluss-inventur.md` – welche Daten wohin gehen (Grundlage der Datenschutzerklärung, Tag 55)
 - `cms-plan.md` – Plan des Mini-CMS (Tag 56): welche Inhalte, wer pflegt, Rechtematrix
+- `sprachfunktion-plan.md` + `sprachfunktion.md` – Plan und technische Doku der Spracheingabe im Chat (Tag 57)
 - `tools/bilder_vorbereiten.py` – macht aus Originalen fertige Bilder
 - `tools/seo_seiten.py` – erzeugt aus `index.html` je Produkt und FAQ eine eigene Seite + Sitemap (SEO)
 
@@ -78,6 +79,14 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - JSON-LD (`<script type="application/ld+json">`) ist reine Daten, kein JavaScript; nur Fakten, die auch auf der Seite stehen.
 - `robots.txt` liegt unter `/mybike-shop/` und wird von Suchmaschinen **nicht** beachtet (nur im Domain-Hauptordner gültig).
   Schutz von `admin.html`/`dashboard.html` bleibt `noindex` + RLS; die Sitemap in der Google Search Console einreichen.
+
+## Sprachfunktion im Chat (Tag 57)
+- Spracheingabe nur über die **Web Speech API des Browsers** (kostenlos, kein Schlüssel). Keine bezahlten Sprachdienste,
+  kein Audio an MyBike, Supabase oder Claude. Wo der Browser es anbietet, Erkennung **auf dem Gerät** (`processLocally`).
+- Erkannter Text kommt **nur ins Eingabefeld** (`value`); gesendet wird erst mit „Senden“. Höchstens 500 Zeichen.
+- Vor dem ersten Einsprechen der Sprach-Hinweis (wohin die Stimme geht, Link Datenschutz). Nichts im Browser speichern.
+- Ohne Unterstützung (z. B. Firefox) bleibt 🎤 verborgen. Wechselt der Weg (z. B. eigener Sprachdienst), zuerst
+  `sprachfunktion-plan.md`, dann Datenschutzerklärung (Abschnitt 7 + Empfänger-Tabelle) und `sprachfunktion.md`.
 
 ## Statistik (Tracking)
 - **Messen nur mit Einwilligung** („Akzeptieren“ im Banner). Ohne Einwilligung wird nichts gesendet.

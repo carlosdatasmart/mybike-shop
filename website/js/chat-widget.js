@@ -14,6 +14,10 @@
      ein Formular (Name, E-Mail, Anliegen). Es geht mit typ "kontakt" an
      dieselbe Funktion; sie prüft und speichert. Die Website selbst schreibt
      nie direkt in die Datenbank.
+   - Tag 57: Sprachfunktion. Der Browser macht aus der Stimme Text (Web Speech API,
+     kostenlos, kein Schlüssel). Der Text landet im Eingabefeld, gesendet wird erst
+     mit „Senden“. MyBike bekommt nie Audio. Ohne Unterstützung (z. B. Firefox)
+     bleibt der Mikrofon-Knopf verborgen. Details: sprachfunktion.md
    ========================================================== */
 (() => {
   const MAX_ZEICHEN = 500;
@@ -53,6 +57,7 @@
   }
 
   function zu() {
+    spracheStoppen(true);
     fenster.hidden = true;
     start.setAttribute("aria-expanded", "false");
     startKnopfAnpassen();
@@ -108,6 +113,7 @@
       return;
     }
 
+    spracheStoppen(true);           // beim Senden nichts mehr nachträglich ins Feld schreiben
     wartet = true;
     senden.disabled = true;
     schnell.hidden = true;
@@ -281,6 +287,116 @@
     const knopf = e.target.closest("button");
     if (knopf) fragen(knopf.textContent);
   });
+
+  // ---------- Sprachfunktion (Tag 57) ----------
+  // Kette aus Folie 31, nur der erste Teil: Speech-to-Text macht der Browser,
+  // die Antwort kommt wie immer als Text von Radl.
+  const Erkennung = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mikro = document.getElementById("chat-mikro");
+  const sprachHinweis = document.getElementById("chat-sprach-hinweis");
+  const sprachOk = document.getElementById("chat-sprach-ok");
+  const sprachAbbrechen = document.getElementById("chat-sprach-abbrechen");
+  const sprachStatus = document.getElementById("chat-sprach-status");
+  const sprachOrt = document.getElementById("chat-sprach-ort");
+  let erkennung = null;
+  let hoertZu = false;
+  let hinweisGelesen = false;   // nur im Speicher der Seite, nichts im Browser gespeichert
+  let aufDemGeraet = false;     // true, wenn der Browser ohne Server erkennen kann
+
+  const FEHLER_TEXT = {
+    "not-allowed": "Kein Zugriff auf das Mikrofon. Du kannst es in den Browser-Einstellungen erlauben – oder einfach tippen.",
+    "service-not-allowed": "Die Spracherkennung ist in diesem Browser gesperrt. Bitte tippe deine Frage.",
+    "no-speech": "Ich habe nichts gehört. Klick noch einmal auf 🎤 und sprich deutlich.",
+    "audio-capture": "Kein Mikrofon gefunden. Bitte tippe deine Frage.",
+    "network": "Die Spracherkennung braucht eine Internetverbindung. Bitte tippe deine Frage.",
+    "language-not-supported": "Deutsch wird hier nicht erkannt. Bitte tippe deine Frage.",
+  };
+
+  if (Erkennung && mikro) {
+    mikro.hidden = false;
+    // Erkennung auf dem Gerät, wenn der Browser sie schon bereithält (neuere Chrome-Versionen).
+    // Wir lösen keinen Download aus; sonst nutzt der Browser seinen normalen Dienst.
+    if (typeof Erkennung.available === "function") {
+      Erkennung.available({ langs: ["de-DE"], processLocally: true })
+        .then((stand) => {
+          if (stand === "available") {
+            aufDemGeraet = true;
+            sprachOrt.textContent = "direkt auf deinem Gerät, ohne Server";
+          }
+        })
+        .catch(() => {});
+    }
+    mikro.addEventListener("click", () => {
+      if (hoertZu) { spracheStoppen(); return; }
+      if (!hinweisGelesen) { sprachHinweis.hidden = false; sprachOk.focus(); return; }
+      spracheStarten();
+    });
+    sprachOk.addEventListener("click", () => {
+      hinweisGelesen = true;
+      sprachHinweis.hidden = true;
+      spracheStarten();
+    });
+    sprachAbbrechen.addEventListener("click", () => {
+      sprachHinweis.hidden = true;
+      mikro.focus();
+    });
+  }
+
+  function spracheStarten() {
+    if (hoertZu || wartet) return;
+    erkennung = new Erkennung();
+    erkennung.lang = "de-DE";
+    erkennung.interimResults = true;      // Zwischenergebnisse live im Feld zeigen
+    erkennung.continuous = false;         // nach einer Sprechpause von selbst aufhören
+    erkennung.maxAlternatives = 1;
+    if (aufDemGeraet && "processLocally" in erkennung) erkennung.processLocally = true;
+
+    const vorher = eingabe.value.trim();  // schon Getipptes bleibt stehen
+    erkennung.onstart = () => {
+      hoertZu = true;
+      mikro.setAttribute("aria-pressed", "true");
+      mikro.setAttribute("aria-label", "Zuhören beenden");
+      mikro.title = "Zuhören beenden";
+      sprachStatus.textContent = "Ich höre zu …";
+    };
+    erkennung.onresult = (e) => {
+      let gesprochen = "";
+      for (const ergebnis of e.results) gesprochen += ergebnis[0].transcript;
+      // Nur als Text ins Feld (value), nie als HTML; höchstens 500 Zeichen wie beim Tippen
+      eingabe.value = (vorher ? vorher + " " : "") + gesprochen.trim();
+      eingabe.value = eingabe.value.slice(0, MAX_ZEICHEN);
+      zaehlerAnpassen();
+    };
+    erkennung.onerror = (e) => {
+      if (e.error === "aborted") return;
+      blase("assistant", FEHLER_TEXT[e.error] || "Die Spracherkennung hat nicht geklappt. Bitte tippe deine Frage.",
+        false, "chat-fehler");
+    };
+    erkennung.onend = () => {
+      hoertZu = false;
+      erkennung = null;
+      mikro.setAttribute("aria-pressed", "false");
+      mikro.setAttribute("aria-label", "Frage einsprechen");
+      mikro.title = "Frage einsprechen";
+      sprachStatus.textContent = eingabe.value.trim() ? "Bitte prüfen, dann senden." : "";
+      eingabe.focus();
+    };
+    try {
+      erkennung.start();
+    } catch {
+      erkennung = null;
+      blase("assistant", "Die Spracherkennung konnte nicht starten. Bitte tippe deine Frage.", false, "chat-fehler");
+    }
+  }
+
+  // stop(): letztes Ergebnis kommt noch ins Feld · abort(): sofort verwerfen (beim Senden und Schließen)
+  function spracheStoppen(verwerfen = false) {
+    if (erkennung) {
+      if (verwerfen) { erkennung.onresult = null; erkennung.abort(); }
+      else erkennung.stop();
+    }
+    if (verwerfen && sprachStatus) sprachStatus.textContent = "";
+  }
 
   // ---------- Zeichenzähler ----------
   function zaehlerAnpassen() {

@@ -43,6 +43,7 @@ Bestellungen gibt es nur als Beispieldaten aus `seed.sql`. → In der DSE ehrlic
 | E-Mail, Telefon, IBAN in der Frage | vor dem Speichern maskiert | `index.ts:161` `maskieren()` | ✅ |
 | Antwortvorschlag: nur maskiertes Anliegen, nie Name/E-Mail | Anthropic | `index.ts:361` | ✅ |
 | Antwort-E-Mail: Name, E-Mail, Antworttext | **Brevo** | `index.ts` `antwortSenden()` | ✅ |
+| Spracheingabe (Tag 57): **Stimme** – nur wenn 🎤 genutzt | **Browser-Hersteller** (Google/Microsoft/Apple) oder auf dem Gerät; MyBike bekommt nur Text | `js/chat-widget.js` (Web Speech API) | ✅ (Abschnitt 7, Tabelle Empfänger) |
 
 ## 4. Dienste (Empfänger)
 
@@ -53,6 +54,7 @@ Bestellungen gibt es nur als Beispieldaten aus `seed.sql`. → In der DSE ehrlic
 | **Supabase Auth Mailer** | Bestätigungs-E-Mail bei Registrierung | Supabase | ❌ |
 | **Anthropic** | Chat, Antwortvorschlag | USA (Vertrag: Anthropic Ireland) | ⚠️ (Drittland/Absicherung prüfen) |
 | **Brevo** | Antwort-E-Mails an Kontaktanfragen | EU | ⚠️ (nur kurzer Satz) |
+| **Browser-Hersteller** (Tag 57) | Spracherkennung im Chat – Vertrag zwischen Nutzer und Hersteller, nicht mit MyBike | je nach Browser, oft USA | ✅ |
 
 Keine externen Schriften, kein CDN, keine Karten oder Videos: `supabase.js` ist lokal (`js/vendor/`), externe Adressen im Code
 sind nur Supabase und Brevo (geprüft mit Suche nach `https://`).

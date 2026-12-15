@@ -1303,3 +1303,18 @@ body[data-ki-bilder="an"] .ki-hinweis { display: block; }
 .faq-liste details p { margin: 8px 0 0; white-space: pre-line; }
 @media (max-width: 480px) { .faq-karte .feld-reihe { grid-template-columns: 1fr; } }
 .verwaltung .faq-karte input[type="text"] { width: 100%; text-align: left; }   /* Frage-Feld volle Breite */
+
+/* ========== Sprachfunktion im Chat (Tag 57) ========== */
+.chat-sprach-hinweis { border: 1px solid var(--gold-dunkel); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+.chat-sprach-hinweis p { font-size: 0.85rem; line-height: 1.45; margin: 0 0 8px; }
+.chat-sprach-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-sprach-knoepfe .button { flex: 1 1 auto; padding: 7px 10px; font-size: 0.85rem; }
+.chat-sprach-status { flex: 1; font-size: 0.8rem; opacity: 0.85; text-align: right; min-width: 0; }
+.chat-mikro {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; cursor: pointer;
+  background: #0b0b0b; color: var(--gold-hell); border: 1px solid var(--gold-dunkel);
+}
+.chat-mikro:hover, .chat-mikro:focus-visible { border-color: var(--gold); }
+.chat-mikro[aria-pressed="true"] { background: #b3261e; border-color: #ff8a80; animation: mikro-puls 1.2s ease-in-out infinite; }
+@keyframes mikro-puls { 50% { box-shadow: 0 0 0 6px rgba(255, 138, 128, 0.25); } }
+@media (prefers-reduced-motion: reduce) { .chat-mikro[aria-pressed="true"] { animation: none; } }

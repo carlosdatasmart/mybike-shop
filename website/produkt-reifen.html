@@ -1863,6 +1863,20 @@
       Einsehen kann das Protokoll nur der Betreiber (Rolle Admin). Grundlage ist dein Wunsch, den Chat zu nutzen
       (Art. 6 Abs. 1 lit. b DSGVO) und unser Interesse an einem sicheren, bezahlbaren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).
       Wenn du den Chat nicht nutzt, wird nichts gesendet. Fragen dazu: info@mybike.example.</p>
+    <h3>Frage einsprechen (Spracheingabe, seit 15.12.2026)</h3>
+    <p>Statt zu tippen, kannst du deine Frage über den Mikrofon-Knopf 🎤 einsprechen. Das ist <strong>freiwillig</strong>;
+      Tippen geht immer. Vor dem ersten Einsprechen zeigt der Chat einen Hinweis, danach fragt dein Browser selbst nach der
+      Erlaubnis für das Mikrofon. Die Umwandlung von Sprache in Text übernimmt <strong>dein Browser</strong> mit seiner
+      eingebauten Spracherkennung, nicht MyBike: Je nach Browser schickt er die Aufnahme an einen Dienst seines Herstellers
+      (bei Chrome Google, bei Edge Microsoft, bei Safari Apple, oft mit Servern in den USA) oder erkennt sie direkt auf
+      deinem Gerät, wenn er das kann. Dafür gelten die Datenschutzbestimmungen des Browser-Herstellers; mit ihm haben wir
+      keinen Vertrag, und wir sehen nicht, was er damit macht.</p>
+    <p><strong>MyBike bekommt keine Aufnahme</strong>, sondern nur den fertigen Text im Eingabefeld. Den prüfst du und
+      schickst ihn selbst mit „Senden“ ab; ab dann gilt alles oben Gesagte wie für eine getippte Frage. Wir erkennen
+      niemanden an der Stimme (keine biometrische Auswertung) und speichern im Browser nichts zur Spracheingabe.
+      Grundlage für den Zugriff auf das Mikrofon ist dein ausdrücklicher Wunsch, die Spracheingabe zu nutzen
+      (§ 25 Abs. 2 Nr. 2 TDDDG, Art. 6 Abs. 1 lit. a DSGVO). Du kannst die Erlaubnis jederzeit in den Einstellungen deines
+      Browsers zurücknehmen. In Browsern ohne Spracherkennung (z. B. Firefox) erscheint der Knopf nicht.</p>
     <h2>8. Kontaktformular im Chat und Antwort per E-Mail</h2>
     <p>Möchtest du mit einem Menschen sprechen, bist du unzufrieden oder willst du etwas reklamieren, zeigt der Chat
       ein Kontaktformular. Nur wenn du es absendest, speichern wir <strong>Name, E-Mail-Adresse und dein Anliegen</strong>
@@ -1890,6 +1904,9 @@
           <tr><td>Anthropic Ireland, Limited</td><td>Chat, Antwortvorschläge</td><td>Speicherung in den USA, Berechnung auch in anderen Ländern</td>
             <td>AV-Vertrag, Standardvertragsklauseln</td></tr>
           <tr><td>Brevo (Sendinblue SAS)</td><td>Antwort-E-Mails auf Kontaktanfragen</td><td>EU</td><td>AV-Vertrag</td></tr>
+          <tr><td>Hersteller deines Browsers (z. B. Google, Microsoft, Apple)</td><td>Spracheingabe im Chat, nur wenn du 🎤 nutzt</td>
+            <td>je nach Hersteller, oft USA; bei Erkennung auf dem Gerät: niemand</td>
+            <td>kein Vertrag mit MyBike; es gelten die Bestimmungen des Herstellers</td></tr>
         </tbody>
       </table>
     </div>
@@ -2010,10 +2027,23 @@
       <button type="button">Wo ist meine Bestellung?</button>
     </div>
     <form class="chat-eingabe" id="chat-formular" hidden>
+      <!-- Sprachfunktion (Tag 57): Hinweis vor dem ersten Einsprechen, siehe sprachfunktion.md -->
+      <div class="chat-sprach-hinweis" id="chat-sprach-hinweis" hidden>
+        <p><strong>Frage einsprechen:</strong> Dein Browser wandelt deine Stimme in Text um –
+          <span id="chat-sprach-ort">je nach Browser über einen Dienst von Google, Microsoft oder Apple</span>.
+          MyBike bekommt nur den fertigen Text, keine Aufnahme. Du prüfst den Text, bevor du ihn sendest.
+          <a href="#datenschutz">Datenschutz</a></p>
+        <div class="chat-sprach-knoepfe">
+          <button type="button" class="button" id="chat-sprach-ok">Verstanden – Mikrofon starten</button>
+          <button type="button" class="button button-rahmen" id="chat-sprach-abbrechen">Abbrechen</button>
+        </div>
+      </div>
       <label for="chat-text" class="sr-only">Deine Frage an Radl</label>
       <textarea id="chat-text" maxlength="500" rows="2" placeholder="Deine Frage …" required></textarea>
       <div class="chat-fuss">
         <span class="chat-zaehler" id="chat-zaehler" aria-live="off">0 / 500</span>
+        <span class="chat-sprach-status" id="chat-sprach-status" aria-live="polite"></span>
+        <button type="button" class="chat-mikro" id="chat-mikro" aria-pressed="false" aria-label="Frage einsprechen" title="Frage einsprechen" hidden>🎤</button>
         <button type="submit" class="button" id="chat-senden">Senden</button>
       </div>
     </form>
