@@ -1201,6 +1201,11 @@ body[data-ki-bilder="an"] .ki-hinweis { display: block; }
 #kontakt-zeilen td:nth-child(4) { white-space: pre-wrap; max-width: 360px; overflow-wrap: anywhere; }
 #kontakt-zeilen td:nth-child(3) { overflow-wrap: anywhere; }
 #kontakt-zeilen .button { padding: 6px 14px; }
+.kontakt-aktionen { display: flex; flex-wrap: wrap; gap: 6px; }
+.vorschlag { margin-top: 16px; padding: 14px; border: 1px solid var(--gold); border-radius: 8px; background: var(--karte); }
+.vorschlag textarea { width: 100%; font: 1rem Georgia, serif; padding: 10px; line-height: 1.5; resize: vertical;
+  background: #0b0b0b; color: #f2f2f2; border: 1px solid var(--gold-dunkel); border-radius: 8px; }
+.vorschlag-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
 
 /* ---------- Chat-Assistent „Radl“ (js/chat-widget.js) ----------
    z-index 65: über dem Shop, aber UNTER dem Statistik-Banner (70).

@@ -283,6 +283,11 @@ Sie läuft mit den Rechten der angemeldeten Person (`security invoker`): Wegen R
 ein Kunde nur Nullen, Besucher dürfen sie gar nicht aufrufen. Texte (Fragen, Antworten) gibt sie nicht aus.
 Die Kontaktanfragen liest das Dashboard direkt aus `kontaktanfragen` (RLS: nur Admin) und setzt dort `status`.
 
+**Antwortvorschlag (Bonus 2):** Die Funktion `chat` (`typ: "vorschlag"`) liest eine Anfrage **mit der Anmeldung des
+Admins** (Publishable Key + sein Token): `is_admin()` und RLS entscheiden, nicht die Funktion. Sie liest nur `anliegen`
+und `conversation_id` (nie Name und E-Mail), schickt das maskierte Anliegen an Claude und schreibt die Kosten ins
+`chat_protokoll` (Ansicht `#dashboard`). Keine neue Tabelle, keine neuen Rechte; gespeichert wird der Entwurf nicht.
+
 Geschützt wird **in der Datenbank** (Rechte mit `grant` + Zugriffsregeln mit RLS), nicht auf der Website.
 
 ## 7. Beispieldaten (erfunden, Summen geprüft)

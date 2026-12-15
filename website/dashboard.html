@@ -125,6 +125,21 @@
           <tbody id="kontakt-zeilen"></tbody>
         </table>
       </div>
+      <section class="vorschlag" id="vorschlag-bereich" aria-labelledby="vorschlag-titel" hidden>
+        <h3 id="vorschlag-titel">Antwortentwurf</h3>
+        <p class="hinweis-klein" id="vorschlag-an"></p>
+        <label for="vorschlag-text" class="sr-only">Antwortentwurf bearbeiten</label>
+        <textarea id="vorschlag-text" rows="10"></textarea>
+        <p class="vorschlag-knoepfe">
+          <button type="button" class="button" id="vorschlag-kopieren">Text kopieren</button>
+          <button type="button" class="button button-rahmen" id="vorschlag-schliessen">Schließen</button>
+        </p>
+        <p class="hinweis-klein" id="vorschlag-status" role="status"></p>
+        <p class="hinweis-klein">Entwurf von Claude (KI): Bitte prüfen, Platzhalter in [eckigen Klammern] ausfüllen und
+          selbst aus deinem E-Mail-Programm senden. <strong>Es wird nichts automatisch verschickt.</strong>
+          An Claude geht nur der Text des Anliegens, ohne Name und E-Mail.</p>
+      </section>
+
       <p class="hinweis-klein">Personenbezogene Daten: nur zum Antworten nutzen, nicht weitergeben.
         Jede Anfrage wird 90 Tage nach dem Eingang automatisch gelöscht.</p>
     </div>

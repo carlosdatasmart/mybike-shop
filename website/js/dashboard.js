@@ -154,17 +154,72 @@
     kontaktStatus.textContent = `${zahl.format(offen)} offen, ${zahl.format(data.length - offen)} erledigt.`;
 
     tabelle("kontakt-zeilen", data.map((a) => {
-      let aktion = "";
+      const aktionen = document.createElement("span");
+      aktionen.className = "kontakt-aktionen";
+      const vorschlag = document.createElement("button");
+      vorschlag.type = "button";
+      vorschlag.className = "button button-rahmen";
+      vorschlag.textContent = "Antwortvorschlag";
+      vorschlag.addEventListener("click", () => vorschlagHolen(a, vorschlag));
+      aktionen.append(vorschlag);
       if (a.status === "neu") {
-        aktion = document.createElement("button");
-        aktion.type = "button";
-        aktion.className = "button button-rahmen";
-        aktion.textContent = "Erledigt";
-        aktion.addEventListener("click", () => erledigt(a.id, aktion));
+        const knopf = document.createElement("button");
+        knopf.type = "button";
+        knopf.className = "button button-rahmen";
+        knopf.textContent = "Erledigt";
+        knopf.addEventListener("click", () => erledigt(a.id, knopf));
+        aktionen.append(knopf);
       }
-      return [zeitpunkt.format(new Date(a.created_at)), a.name, a.email, a.anliegen, a.status, aktion];
+      return [zeitpunkt.format(new Date(a.created_at)), a.name, a.email, a.anliegen, a.status, aktionen];
     }), "Noch keine Kontaktanfragen.", 6);
   }
+
+  // ---------- Antwortvorschlag (Bonus 2) ----------
+  // Die Funktion "chat" prüft selbst, ob ein Admin angemeldet ist, und schickt Claude
+  // nur das Anliegen (ohne Name und E-Mail). Hier wird NICHTS verschickt.
+  const vBereich = document.getElementById("vorschlag-bereich");
+  const vText = document.getElementById("vorschlag-text");
+  const vAn = document.getElementById("vorschlag-an");
+  const vStatus = document.getElementById("vorschlag-status");
+
+  async function vorschlagHolen(anfrage, knopf) {
+    knopf.disabled = true;
+    const altText = knopf.textContent;
+    knopf.textContent = "Claude schreibt …";
+    try {
+      const { data, error } = await db.functions.invoke("chat", { body: { typ: "vorschlag", anfrage_id: anfrage.id } });
+      if (error || !data || typeof data.vorschlag !== "string") {
+        let meldung = "Kein Entwurf möglich.";
+        try { meldung = (await error?.context?.json())?.fehler || data?.fehler || meldung; } catch { /* leer */ }
+        document.getElementById("kontakt-status").textContent = meldung;
+        return;
+      }
+      // Den Namen setzen wir erst hier im Browser ein – Claude bekommt ihn nie.
+      vText.value = data.vorschlag.split("[Name]").join(anfrage.name);
+      vAn.textContent = `An: ${anfrage.name} <${anfrage.email}> · Anfrage vom ${zeitpunkt.format(new Date(anfrage.created_at))}`;
+      vStatus.textContent = data.gekuerzt ? "Hinweis: Der Entwurf wurde an der Längengrenze abgeschnitten." : "";
+      vBereich.hidden = false;
+      vText.focus();
+      vBereich.scrollIntoView({ behavior: "smooth", block: "start" });
+    } finally {
+      knopf.disabled = false;
+      knopf.textContent = altText;
+    }
+  }
+
+  document.getElementById("vorschlag-kopieren").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(vText.value);
+      vStatus.textContent = "Kopiert ✓ – jetzt in deinem E-Mail-Programm einfügen und selbst senden.";
+    } catch {
+      vText.select();
+      vStatus.textContent = "Bitte mit Strg + C kopieren.";
+    }
+  });
+  document.getElementById("vorschlag-schliessen").addEventListener("click", () => {
+    vBereich.hidden = true;
+    vText.value = "";
+  });
 
   async function erledigt(id, knopf) {
     knopf.disabled = true;

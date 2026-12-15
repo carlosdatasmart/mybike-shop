@@ -78,3 +78,6 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
   `kontaktanfragen`. Lesen und „erledigt“ nur für den Admin (RLS). Anfragen nach 90 Tagen löschen.
 - **Dashboard** (Tag 54, Teil C): Chat-Zahlen nur über `chat_dashboard()` (nur Zahlen, nie Fragen/Antworten),
   Kontaktanfragen direkt aus `kontaktanfragen`. Nach jeder Änderung die Gegenprobe: als Kunde und ohne Login keine Zahlen.
+- **Antwortvorschlag** (Bonus 2): nur für Admins (die Funktion prüft `is_admin()` mit der Anmeldung des Admins).
+  An Claude geht nur das maskierte Anliegen, **nie Name oder E-Mail**. Nichts wird automatisch verschickt.
+  Anweisung zuerst in `chatbot-regeln.md` (Block `vorschlag`), dann `VORSCHLAG_ANWEISUNG` + `VORSCHLAG_VERSION` in `index.ts`.
