@@ -1243,6 +1243,19 @@ body[data-ki-bilder="an"] .ki-hinweis { display: block; }
 .chat-zaehler { font-size: 0.8rem; opacity: 0.8; }
 .chat-fuss .button { padding: 8px 18px; }
 .chat-fuss .button:disabled { opacity: 0.5; cursor: wait; }
+/* Kontaktformular im Chat (Tag 54) */
+.chat-kontakt { align-self: stretch; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px;
+  border: 1px solid var(--gold); border-radius: 10px; background: #1a1a1a; font-size: 0.9rem; }
+.chat-kontakt-titel { margin: 0; font-weight: bold; color: var(--gold-hell); }
+.chat-kontakt-zweck { margin: 0 0 4px; font-size: 0.82rem; line-height: 1.4; }
+.chat-kontakt-zweck a { color: var(--gold-hell); }
+.chat-kontakt label { font-size: 0.82rem; margin-top: 4px; }
+.chat-kontakt input, .chat-kontakt textarea { width: 100%; font: 0.95rem Georgia, serif; padding: 6px 8px;
+  border-radius: 6px; border: 1px solid var(--gold-dunkel); background: #0f0f0f; color: #f2f2f2; resize: vertical; }
+.chat-kontakt .button { margin-top: 6px; padding: 8px 18px; align-self: flex-start; }
+.chat-kontakt .button:disabled { opacity: 0.5; cursor: wait; }
+.chat-kontakt-meldung { margin: 2px 0 0; font-size: 0.82rem; min-height: 1em; }
+.chat-falle { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 @media (max-width: 480px) {
   .chat-start { right: 10px; bottom: 10px; }
   .chat-fenster { right: 8px; bottom: 8px; }

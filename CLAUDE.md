@@ -21,6 +21,7 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - `datenmodell.md` – Tabellen, ER-Diagramm, Rollen-Matrix
 - `supabase/` – `schema.sql`, `seed.sql`, `admin.sql`, `tracking.sql` (Tabelle `events`, Dashboard, 30-Tage-Löschung)
   - `chat_protokoll.sql` – Protokoll des Chatbots (RLS, Maskierung, 30-Tage-Löschung der Texte)
+  - `kontaktanfragen.sql` – Kontaktformular im Chat (nur die Funktion schreibt, nur Admin liest, 90-Tage-Löschung)
   - `functions/chat/index.ts` – Edge Function zwischen Chat-Widget und Claude (Systemanweisung, Kostenbremse, CORS)
 - `chatbot-regeln.md` – **Original** der Systemanweisung, zehn Kundenfragen, sechs Testfragen
 - `tools/bilder_vorbereiten.py` – macht aus Originalen fertige Bilder
@@ -71,3 +72,6 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
   30 Tage gespeichert, Link zum Datenschutz) erscheint **vor der ersten Frage** und wird nicht entfernt.
 - Das Chat-Fenster muss ab 320 px Breite funktionieren und darf das Statistik-Banner nicht verdecken.
 - Antworten nur als Text einsetzen (`textContent`). Der Chat sendet keine Statistik-Ereignisse.
+- **Kontaktformular** (Tag 54): Claude antwortet im festen Format `{antwort, aktion}`; `aktion` nur aus der Liste
+  `keine` / `kontaktformular`. Formulardaten gehen mit `typ: "kontakt"` an die Funktion `chat`, nur sie schreibt in
+  `kontaktanfragen`. Lesen und „erledigt“ nur für den Admin (RLS). Anfragen nach 90 Tagen löschen.

@@ -10,6 +10,10 @@
      die Seite offen ist.
    - Solange das Statistik-Banner sichtbar ist, bleibt der Chat-Knopf
      ausgeblendet (er soll das Banner nicht verdecken).
+   - Tag 54: Meldet die Funktion aktion "kontaktformular", erscheint im Chat
+     ein Formular (Name, E-Mail, Anliegen). Es geht mit typ "kontakt" an
+     dieselbe Funktion; sie prüft und speichert. Die Website selbst schreibt
+     nie direkt in die Datenbank.
    ========================================================== */
 (() => {
   const MAX_ZEICHEN = 500;
@@ -137,6 +141,7 @@
       tippt.remove();
       if (antwort.ok && typeof daten.antwort === "string") {
         blase("assistant", daten.antwort);
+        if (daten.aktion === "kontaktformular") kontaktFormularZeigen();
       } else {
         verlauf.pop();             // unbeantwortete Frage nicht weiterschicken
         blase("assistant", typeof daten.fehler === "string" ? daten.fehler
@@ -151,8 +156,110 @@
       clearTimeout(uhr);
       wartet = false;
       senden.disabled = false;
-      eingabe.focus();
+      if (!kontaktOffen) eingabe.focus();   // beim Formular bleibt der Cursor im Feld „Name“
     }
+  }
+
+  // ---------- Kontaktformular (Tag 54) ----------
+  let kontaktOffen = false;
+  let formularNr = 0;
+
+  function feld(beschriftung, element, id) {
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.textContent = beschriftung;
+    element.id = id;
+    return [label, element];
+  }
+
+  function kontaktFormularZeigen() {
+    if (kontaktOffen) return;            // höchstens ein offenes Formular
+    kontaktOffen = true;
+    formularNr += 1;
+    const n = formularNr;
+
+    const form = document.createElement("form");
+    form.className = "chat-kontakt";
+    form.noValidate = true;
+
+    const titel = document.createElement("p");
+    titel.className = "chat-kontakt-titel";
+    titel.textContent = "Kontakt zum MyBike-Team";
+
+    const zweck = document.createElement("p");
+    zweck.className = "chat-kontakt-zweck";
+    zweck.append("Ein Mensch aus unserem Team antwortet dir per E-Mail. Wir speichern Name, E-Mail und Anliegen nur dafür " +
+      "und löschen sie nach 90 Tagen. ");
+    const link = document.createElement("a");
+    link.href = "#datenschutz";
+    link.textContent = "Datenschutz";
+    zweck.append(link);
+
+    const name = document.createElement("input");
+    name.type = "text"; name.maxLength = 100; name.required = true; name.autocomplete = "name";
+    const email = document.createElement("input");
+    email.type = "email"; email.maxLength = 200; email.required = true; email.autocomplete = "email";
+    const anliegen = document.createElement("textarea");
+    anliegen.rows = 3; anliegen.maxLength = 1000; anliegen.required = true;
+    anliegen.placeholder = "Worum geht es? (mindestens 10 Zeichen)";
+
+    // Falle für Programme: für Menschen unsichtbar, darf leer bleiben
+    const falle = document.createElement("input");
+    falle.type = "text"; falle.name = "website"; falle.tabIndex = -1; falle.autocomplete = "off";
+    falle.className = "chat-falle"; falle.setAttribute("aria-hidden", "true");
+
+    const meldung = document.createElement("p");
+    meldung.className = "chat-kontakt-meldung";
+    meldung.setAttribute("aria-live", "polite");
+
+    const absenden = document.createElement("button");
+    absenden.type = "submit";
+    absenden.className = "button";
+    absenden.textContent = "Absenden";
+
+    form.append(titel, zweck,
+      ...feld("Name", name, `kontakt-name-${n}`),
+      ...feld("E-Mail", email, `kontakt-email-${n}`),
+      ...feld("Anliegen", anliegen, `kontakt-anliegen-${n}`),
+      falle, meldung, absenden);
+    verlaufBox.append(form);
+    verlaufBox.scrollTop = verlaufBox.scrollHeight;
+    name.focus();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const werte = { name: name.value.trim(), email: email.value.trim(), anliegen: anliegen.value.trim() };
+      if (!werte.name || !email.checkValidity() || !werte.email || werte.anliegen.length < 10) {
+        meldung.textContent = "Bitte Name, gültige E-Mail und ein Anliegen (mindestens 10 Zeichen) angeben.";
+        return;
+      }
+      absenden.disabled = true;
+      meldung.textContent = "Wird gesendet …";
+      try {
+        const antwort = await fetch(CHAT_ADRESSE, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": konfig.publishableKey,
+            "Authorization": "Bearer " + konfig.publishableKey,
+          },
+          body: JSON.stringify({ typ: "kontakt", ...werte, website: falle.value, gespraech_id: gespraechId }),
+        });
+        const daten = await antwort.json().catch(() => ({}));
+        if (antwort.ok && daten.ok) {
+          form.remove();
+          kontaktOffen = false;
+          blase("assistant", "Danke! Deine Anfrage ist angekommen. Jemand aus dem MyBike-Team meldet sich per E-Mail bei dir.", false);
+        } else {
+          meldung.textContent = typeof daten.fehler === "string" ? daten.fehler
+            : "Das hat nicht geklappt. Bitte schreib an info@mybike.example.";
+          absenden.disabled = false;
+        }
+      } catch {
+        meldung.textContent = "Keine Verbindung. Bitte später erneut versuchen oder an info@mybike.example schreiben.";
+        absenden.disabled = false;
+      }
+    });
   }
 
   formular.addEventListener("submit", (e) => {

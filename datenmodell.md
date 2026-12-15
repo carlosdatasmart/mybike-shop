@@ -1,6 +1,6 @@
 # Datenmodell MyBike (Tag 47)
 
-Stand: 03.12.2026, ergänzt 08.12. (events), 10.12. (chat_protokoll) und 15.12.2026 (Chatbot liest products) · Entwurf von Claude, **von mir geprüft am: ________**
+Stand: 03.12.2026, ergänzt 08.12. (events), 10.12. (chat_protokoll), 15.12.2026 (Chatbot liest products; kontaktanfragen) · Entwurf von Claude, **von mir geprüft am: ________**
 
 MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
 Änderungen am Datenmodell kommen **zuerst in diese Datei**, dann ins SQL (`supabase/`).
@@ -15,6 +15,7 @@ MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
 | `order_items` | Bestellpositionen | Warenkorb beim Bestellen |
 | `events` | Statistik-Ereignisse, **ohne Personenbezug**, nur mit Einwilligung | `js/statistik.js` |
 | `chat_protokoll` | eine Zeile je Chatbot-Antwort: Kosten, Tokens, Status; Texte maskiert und nach 30 Tagen gelöscht | Edge Function `chat` |
+| `kontaktanfragen` | Anfragen aus dem Kontaktformular im Chat (Name, E-Mail, Anliegen); nach 90 Tagen gelöscht | Edge Function `chat` |
 | *Login-Dienst* (`auth.users`) | Konten: E-Mail, Passwort **nur als Hashwert** | verwaltet Supabase, nicht unsere Tabelle |
 
 **Nicht in der Datenbank:** Warenkorb (bleibt im Browser bis zur Bestellung), Bilder (Dateien im Projekt,
@@ -119,6 +120,25 @@ werden nach **30 Tagen** geleert (pg_cron); die Zahlen (Tokens, Kosten) bleiben 
 | `page` | text | Ansicht der Website (`#…`), höchstens 41 Zeichen | #produkt-sattel |
 | `device` | text | `mobil` oder `desktop` | mobil |
 
+### kontaktanfragen – Kontaktformular im Chat (Stand 15.12.2026)
+
+Wenn jemand im Chat einen Menschen sprechen will, unzufrieden ist, etwas reklamiert oder Radl nicht weiterweiß,
+zeigt das Chatfenster ein Formular. **Geschrieben wird nur von der Edge Function `chat`** (sie prüft die Felder),
+nie direkt von der Website. **Lesen und als erledigt markieren darf nur der Admin.** Es sind **personenbezogene
+Daten** (Name, E-Mail): nur die nötigen Felder, Zweck und Datenschutz-Link stehen am Formular, jede Zeile wird
+**90 Tage** nach dem Eingang automatisch gelöscht (pg_cron). Kein Bezug zu Konto oder Profil.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**, fortlaufend | 1 |
+| `created_at` | timestamptz | Standard: jetzt | 2026-12-15 14:00+01 |
+| `conversation_id` | uuid | Gesprächs-ID aus dem Chat (Zufallswert), damit der Admin das Gespräch im Protokoll findet; darf leer sein | 5c0d…-… |
+| `name` | text | Pflicht, 1 bis 100 Zeichen | Mia Beispiel |
+| `email` | text | Pflicht, Form einer E-Mail-Adresse, höchstens 200 Zeichen | mia@example.org |
+| `anliegen` | text | Pflicht, 10 bis 1000 Zeichen | Mein Sattel knarzt … |
+| `status` | text | `neu` oder `erledigt`, Standard `neu` | neu |
+| `erledigt_at` | timestamptz | Zeitpunkt „erledigt“, sonst leer | – |
+
 ## 3. Schlüssel und Beziehungen
 
 | Beziehung | Art | Lesen in beide Richtungen |
@@ -129,7 +149,7 @@ werden nach **30 Tagen** geleert (pg_cron); die Zahlen (Tokens, Kosten) bleiben 
 | Produkt – Position | 1 : n | Ein Produkt steht in keiner, einer oder vielen Positionen. Jede Position nennt genau ein Produkt. |
 | Bestellung – Produkt | **n : m** | aufgelöst über die Zwischentabelle `order_items` |
 
-`events` und `chat_protokoll` haben **keine Beziehung** zu anderen Tabellen (gewollt: kein Personenbezug).
+`events`, `chat_protokoll` und `kontaktanfragen` haben **keine Beziehung** zu anderen Tabellen (gewollt: kein Bezug zu Konten).
 
 **Löschregeln:** Konto gelöscht → Profil gelöscht → seine Bestellungen → deren Positionen (Kaskade nur in diese
 Richtung). Ein Produkt, das in einer Bestellung steht, lässt sich nicht löschen: Es wird stattdessen auf
@@ -240,12 +260,16 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | order_items | nichts | eigene lesen | alle lesen |
 | events | nur einfügen (erlaubte Namen) | nur einfügen (erlaubte Namen) | alle lesen; Dashboard-Kennzahlen |
 | chat_protokoll | nichts | nichts | alle lesen; Chat-Kennzahlen im Dashboard |
+| kontaktanfragen | nichts | nichts | alle lesen; `status` auf erledigt setzen |
 
 Ändern oder Löschen von `events` ist über die Website **für niemanden** möglich, auch nicht für den Admin.
 Gelöscht wird nur automatisch nach 30 Tagen in der Datenbank.
 
 `chat_protokoll` schreibt **nur** die Edge Function `chat` auf dem Server (mit dem dort hinterlegten
 Service-Schlüssel, der nie in die Website kommt). Die Website selbst kann die Tabelle weder lesen noch beschreiben.
+
+`kontaktanfragen` schreibt ebenfalls **nur** die Edge Function `chat` (nach Prüfung von Name, E-Mail und Anliegen).
+Besucher und Kunden können Anfragen weder lesen noch ändern, auch nicht ihre eigene.
 
 Die Edge Function `chat` **liest** `products` seit 15.12.2026 mit dem **Publishable Key**, also mit den Rechten
 eines Besuchers (`anon`): nur aktive Produkte, nur die Spalten name, category, short_text, price_cents, details.
