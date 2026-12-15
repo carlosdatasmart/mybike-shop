@@ -132,7 +132,7 @@
           nachrichten: verlauf,
           gespraech_id: gespraechId,
           frage_nr: frageNr,
-          seite: /^#[a-z0-9-]{1,40}$/.test(location.hash) ? location.hash : "#start",
+          seite: /^#[a-z0-9-]{1,40}$/.test(location.hash) ? location.hash : (document.body.dataset.startansicht ? "#" + document.body.dataset.startansicht : "#start"),
           geraet: matchMedia("(max-width: 768px)").matches ? "mobil" : "desktop",
         }),
         signal: abbruch.signal,

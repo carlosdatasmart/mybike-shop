@@ -16,6 +16,7 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
   - `js/statistik.js` – Einwilligungsbanner und `messeEreignis()` (vor `shop.js` laden)
   - `js/chat-widget.js` – Chat-Assistent „Radl“ (Fenster in `index.html`, Stil in `shop.css`)
   - `js/vendor/supabase.js` – supabase-js 2.119.2 (MIT, Lizenz daneben), kein CDN
+  - `produkt-*.html`, `faq.html`, `sitemap.xml`, `robots.txt` – **erzeugt** von `tools/seo_seiten.py` (SEO, Tag 56), nie von Hand ändern
 - `website/bilder/` – fertige Bilder (WebP, höchstens 300 KB, Breite und Höhe im HTML)
 - `bilder-original/` – heruntergeladene/erzeugte Originale, **nicht im Repository**
 - `bildliste.md` – Herkunft, Lizenz und Alternativtext jedes Bildes
@@ -30,6 +31,7 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - `datenfluss-inventur.md` – welche Daten wohin gehen (Grundlage der Datenschutzerklärung, Tag 55)
 - `cms-plan.md` – Plan des Mini-CMS (Tag 56): welche Inhalte, wer pflegt, Rechtematrix
 - `tools/bilder_vorbereiten.py` – macht aus Originalen fertige Bilder
+- `tools/seo_seiten.py` – erzeugt aus `index.html` je Produkt und FAQ eine eigene Seite + Sitemap (SEO)
 
 ## Regeln
 - **Änderungen am Datenmodell zuerst in `datenmodell.md`**, dann im SQL, dann in der Doku.
@@ -67,6 +69,15 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - Die Liste im HTML von `#faq` ist der Stand für Suchmaschinen/KI-Crawler ohne JavaScript; nach größeren
   Änderungen im CMS dort nachziehen. Keine Personendaten in `faq`.
 - Neue Inhaltsart fürs CMS: zuerst `cms-plan.md` und `datenmodell.md`, dann SQL, dann Verwaltung und Anzeige.
+
+## SEO (Tag 56, Bonus)
+- `#`-Ansichten sind für Google **keine** eigenen Seiten. Darum erzeugt `tools/seo_seiten.py` aus `index.html`
+  `produkt-*.html` und `faq.html` (eigener Titel, Beschreibung ≤ 160 Zeichen, canonical, Vorschau, JSON-LD) und `sitemap.xml`.
+- **Nach jeder Änderung an `index.html`** (Texte, Preise, FAQ-Liste, Kopf) `python tools/seo_seiten.py` ausführen und die
+  erzeugten Dateien mit committen. Den Block zwischen `<!-- SEO-START -->` und `<!-- SEO-ENDE -->` nur in `index.html` ändern.
+- JSON-LD (`<script type="application/ld+json">`) ist reine Daten, kein JavaScript; nur Fakten, die auch auf der Seite stehen.
+- `robots.txt` liegt unter `/mybike-shop/` und wird von Suchmaschinen **nicht** beachtet (nur im Domain-Hauptordner gültig).
+  Schutz von `admin.html`/`dashboard.html` bleibt `noindex` + RLS; die Sitemap in der Google Search Console einreichen.
 
 ## Statistik (Tracking)
 - **Messen nur mit Einwilligung** („Akzeptieren“ im Banner). Ohne Einwilligung wird nichts gesendet.

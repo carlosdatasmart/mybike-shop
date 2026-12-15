@@ -48,7 +48,7 @@ function messeEreignis(name, daten = {}) {
   if (typeof db === "undefined" || !db) return;    // ohne Datenbank: nichts
   if (!ERLAUBTE_EREIGNISSE.has(name)) return;
 
-  const seite = /^#[a-z0-9-]{1,40}$/.test(location.hash) ? location.hash : "#start";
+  const seite = /^#[a-z0-9-]{1,40}$/.test(location.hash) ? location.hash : (document.body.dataset.startansicht ? "#" + document.body.dataset.startansicht : "#start");
   const zeile = {
     event_name: name,
     session_id: sitzungsId(),

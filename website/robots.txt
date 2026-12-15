@@ -1,0 +1,7 @@
+# MyBike – Regeln für Suchmaschinen (erzeugt von tools/seo_seiten.py)
+User-agent: *
+Disallow: /mybike-shop/admin.html
+Disallow: /mybike-shop/dashboard.html
+Allow: /
+
+Sitemap: https://carlosdatasmart.github.io/mybike-shop/sitemap.xml

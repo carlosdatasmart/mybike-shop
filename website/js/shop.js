@@ -857,13 +857,15 @@ if (kursDialog) {
 //    So funktionieren Links, Lesezeichen und der Zurück-Button des Browsers.
 const ansichten = document.querySelectorAll(".ansicht");
 const startseite = document.getElementById("startseite");
-const startTitel = document.title;
+const startTitel = document.body.dataset.starttitel || document.title;   // erzeugte Seiten (SEO) merken den Titel der Startseite
+// Erzeugte Seiten (produkt-*.html, faq.html) zeigen ohne #-Adresse ihre eigene Ansicht
+const startAnsicht = document.body.dataset.startansicht || "";
 
 // Scroll-Position selbst steuern (sonst stellt der Zurück-Button eine alte Position wieder her)
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 function zeigeAnsicht() {
-  const ziel = location.hash.slice(1);
+  const ziel = location.hash.slice(1) || startAnsicht;
   const element = ziel ? document.getElementById(ziel) : null;
   // Eine „Unterseite“ ist jede Ansicht außer der Startseite (Produkte und Warenkorb)
   const istUnterseite = element && element.classList.contains("ansicht") && element !== startseite;

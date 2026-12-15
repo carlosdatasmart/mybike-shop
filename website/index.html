@@ -7,8 +7,25 @@
        Die Project URL hier muss zu js/supabase-config.js passen. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://eaexxoxplucektqwssbp.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="theme-color" content="#0b0b0b">  <!-- Farbe der Browserleiste auf dem Handy -->
-  <meta name="description" content="MyBike: Fahrradteile der besten Marken und Workshops zum Fahrradbau.">
-  <title>MyBike – Alles für dein Fahrrad</title>
+  <!-- SEO-START: Titel, Beschreibung, Vorschau und strukturierte Daten dieser Seite.
+       tools/seo_seiten.py ersetzt diesen Block in den erzeugten Seiten (produkt-*.html, faq.html). -->
+  <title>MyBike – Fahrradteile, Zubehör und Workshops (Demo-Shop)</title>
+  <meta name="description" content="MyBike: Schaltwerke, Kurbeln, Reifen, Sättel und Verschleiß-Sets für dein Fahrrad, dazu Workshops zum Fahrradbau. Demo-Shop aus einem Kursprojekt.">
+  <link rel="canonical" href="https://carlosdatasmart.github.io/mybike-shop/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyBike">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="MyBike – Fahrradteile, Zubehör und Workshops">
+  <meta property="og:description" content="Schaltwerke, Kurbeln, Reifen, Sättel und Verschleiß-Sets für dein Fahrrad, dazu Workshops zum Fahrradbau.">
+  <meta property="og:url" content="https://carlosdatasmart.github.io/mybike-shop/">
+  <meta property="og:image" content="https://carlosdatasmart.github.io/mybike-shop/bilder/schaltwerk-trail-x12.webp">
+  <!-- Strukturierte Daten (JSON-LD): reine Daten für Suchmaschinen, kein JavaScript -->
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "OnlineStore", "name": "MyBike", "url": "https://carlosdatasmart.github.io/mybike-shop/",
+   "description": "Demo-Shop für Fahrradteile aus einem Kursprojekt. Es wird nichts verkauft.",
+   "address": {"@type": "PostalAddress", "streetAddress": "Musterstraße 1", "postalCode": "12345", "addressLocality": "Musterstadt", "addressCountry": "DE"}}
+  </script>
+  <!-- SEO-ENDE -->
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0ODAgMzAwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjMwMCI+CiAgPHRpdGxlPk15QmlrZSBMb2dvPC90aXRsZT4KICA8cmVjdCB3aWR0aD0iNDgwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzBiMGIwYiIvPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzljN2MxZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iI2YxZDc3YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkNGFmMzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDwhLS0gRWluZSBlaW56aWdlIGdlc2Nod3VuZ2VuZSBMaW5pZSBiaWxkZXQgZGllIEJlcmdlIC0tPgogIDxwYXRoIGQ9Ik0xMCAxNzggQzU1IDE3OCA3MCAxNTAgMTA1IDE1MCBTMTUwIDE2MiAxODAgMTQyIFMyNjUgNTggMzA1IDQ2IFMzNTIgNzIgMzY4IDEwMCBTMzk4IDEzMCA0MTQgMTI3IFM0NDggMTYwIDQ3MCAxNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNnb2xkKSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KCiAgPCEtLSBSYWRmYWhyZXIgYXVmIGRlbSBBbnN0aWVnIChnZWRyZWh0LCBkYW1pdCBlciBiZXJnYXVmIGbDpGhydCkgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjMwIDk5KSByb3RhdGUoLTQwKSB0cmFuc2xhdGUoMCAtMjEpIiBmaWxsPSJub25lIiBzdHJva2U9IiNmMWQ3N2EiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPGNpcmNsZSBjeD0iLTI2IiBjeT0iMCIgcj0iMTciLz4KICAgIDxjaXJjbGUgY3g9IjI2IiBjeT0iMCIgcj0iMTciLz4KICAgIDxwYXRoIGQ9Ik0tMjYgMCBMLTYgMCBMMTQgLTI0IEwtMTIgLTI0IFogTS02IDAgTC0xNCAtMzAgTTI2IDAgTDE0IC0yNCBMMTIgLTMyIi8+CiAgICA8cGF0aCBkPSJNNyAtMzMgTDE3IC0zMiBNLTE5IC0zMSBMLTggLTMxIi8+CiAgICA8cGF0aCBkPSJNLTEzIC0zMyBMLTEgLTE1IEwtNiAwIE0tMTMgLTMzIEwxMCAtNDggTDE0IC0zMyIvPgogICAgPGNpcmNsZSBjeD0iMTciIGN5PSItNTUiIHI9IjciIGZpbGw9IiNmMWQ3N2EiLz4KICA8L2c+CgogIDwhLS0gU2NocmlmdHp1ZyB1bmQgU2xvZ2FuIC0tPgogIDx0ZXh0IHg9IjI0MCIgeT0iMjQ0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXNpemU9IjU2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0idXJsKCNnb2xkKSIgbGV0dGVyLXNwYWNpbmc9IjIiPk15QmlrZTwvdGV4dD4KICA8dGV4dCB4PSIyNDAiIHk9IjI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsICdUaW1lcyBOZXcgUm9tYW4nLCBzZXJpZiIgZm9udC1zaXplPSIyMCIgZm9udC1zdHlsZT0iaXRhbGljIiBmaWxsPSIjZDRhZjM3IiBsZXR0ZXItc3BhY2luZz0iMSI+QWxsZXMgZsO8ciBkZWluIEZhaHJyYWQ8L3RleHQ+Cjwvc3ZnPgo=" type="image/svg+xml">
 
   <!-- ========== STYLES (Aussehen, inkl. Media Queries) ========== -->
@@ -30,7 +47,7 @@
   <header>
     <!-- Logo-Intro: großes Logo dreht sich einmal und fliegt an seinen Platz (reines CSS) -->
     <div class="logo-intro" aria-hidden="true">
-      <img class="logo-intro-bild" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMjAgNDgwIDE3MCIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIxNzAiPgogIDx0aXRsZT5NeUJpa2UgTG9nbyAoS29wZnplaWxlLCBXZWlobmFjaHRzdmVyc2lvbik8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzljN2MxZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iI2YxZDc3YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkNGFmMzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPjwhLS0gRWluZSBlaW56aWdlIGdlc2Nod3VuZ2VuZSBMaW5pZSBiaWxkZXQgZGllIEJlcmdlIC0tPgogIDxwYXRoIGQ9Ik0xMCAxNzggQzU1IDE3OCA3MCAxNTAgMTA1IDE1MCBTMTUwIDE2MiAxODAgMTQyIFMyNjUgNTggMzA1IDQ2IFMzNTIgNzIgMzY4IDEwMCBTMzk4IDEzMCA0MTQgMTI3IFM0NDggMTYwIDQ3MCAxNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNnb2xkKSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KCiAgPCEtLSBSYWRmYWhyZXIgYXVmIGRlbSBBbnN0aWVnIChnZWRyZWh0LCBkYW1pdCBlciBiZXJnYXVmIGbDpGhydCkgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjMwIDk5KSByb3RhdGUoLTQwKSB0cmFuc2xhdGUoMCAtMjEpIiBmaWxsPSJub25lIiBzdHJva2U9IiNmMWQ3N2EiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPGNpcmNsZSBjeD0iLTI2IiBjeT0iMCIgcj0iMTciLz4KICAgIDxjaXJjbGUgY3g9IjI2IiBjeT0iMCIgcj0iMTciLz4KICAgIDxwYXRoIGQ9Ik0tMjYgMCBMLTYgMCBMMTQgLTI0IEwtMTIgLTI0IFogTS02IDAgTC0xNCAtMzAgTTI2IDAgTDE0IC0yNCBMMTIgLTMyIi8+CiAgICA8cGF0aCBkPSJNNyAtMzMgTDE3IC0zMiBNLTE5IC0zMSBMLTggLTMxIi8+CiAgICA8cGF0aCBkPSJNLTEzIC0zMyBMLTEgLTE1IEwtNiAwIE0tMTMgLTMzIEwxMCAtNDggTDE0IC0zMyIvPgogICAgPGNpcmNsZSBjeD0iMTciIGN5PSItNTUiIHI9IjciIGZpbGw9IiNmMWQ3N2EiLz4KICAgIDwhLS0gTmlrb2xhdXNtw7x0emUgKEtsYXNzZSAibXVldHplIjoga2FubiBwZXIgQ1NTIGF1c2dlYmxlbmRldCB3ZXJkZW4pIC0tPgogICAgPGcgY2xhc3M9Im11ZXR6ZSI+CiAgICAgIDxwYXRoIGQ9Ik05IC01OSBRMTggLTY2IDI2IC01OCBMMzMgLTc2IFoiIGZpbGw9IiNkMzJmMmYiIHN0cm9rZT0ibm9uZSIvPgogICAgICA8cmVjdCB4PSI4IiB5PSItNjEiIHdpZHRoPSIxOSIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSJub25lIi8+CiAgICAgIDxjaXJjbGUgY3g9IjMzIiBjeT0iLTc2IiByPSIzIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9Im5vbmUiLz4KICAgIDwvZz4KICA8L2c+PC9zdmc+Cg==" alt="">
+      <img class="logo-intro-bild" width="480" height="170" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMjAgNDgwIDE3MCIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIxNzAiPgogIDx0aXRsZT5NeUJpa2UgTG9nbyAoS29wZnplaWxlLCBXZWlobmFjaHRzdmVyc2lvbik8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzljN2MxZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iI2YxZDc3YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkNGFmMzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPjwhLS0gRWluZSBlaW56aWdlIGdlc2Nod3VuZ2VuZSBMaW5pZSBiaWxkZXQgZGllIEJlcmdlIC0tPgogIDxwYXRoIGQ9Ik0xMCAxNzggQzU1IDE3OCA3MCAxNTAgMTA1IDE1MCBTMTUwIDE2MiAxODAgMTQyIFMyNjUgNTggMzA1IDQ2IFMzNTIgNzIgMzY4IDEwMCBTMzk4IDEzMCA0MTQgMTI3IFM0NDggMTYwIDQ3MCAxNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNnb2xkKSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KCiAgPCEtLSBSYWRmYWhyZXIgYXVmIGRlbSBBbnN0aWVnIChnZWRyZWh0LCBkYW1pdCBlciBiZXJnYXVmIGbDpGhydCkgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjMwIDk5KSByb3RhdGUoLTQwKSB0cmFuc2xhdGUoMCAtMjEpIiBmaWxsPSJub25lIiBzdHJva2U9IiNmMWQ3N2EiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPGNpcmNsZSBjeD0iLTI2IiBjeT0iMCIgcj0iMTciLz4KICAgIDxjaXJjbGUgY3g9IjI2IiBjeT0iMCIgcj0iMTciLz4KICAgIDxwYXRoIGQ9Ik0tMjYgMCBMLTYgMCBMMTQgLTI0IEwtMTIgLTI0IFogTS02IDAgTC0xNCAtMzAgTTI2IDAgTDE0IC0yNCBMMTIgLTMyIi8+CiAgICA8cGF0aCBkPSJNNyAtMzMgTDE3IC0zMiBNLTE5IC0zMSBMLTggLTMxIi8+CiAgICA8cGF0aCBkPSJNLTEzIC0zMyBMLTEgLTE1IEwtNiAwIE0tMTMgLTMzIEwxMCAtNDggTDE0IC0zMyIvPgogICAgPGNpcmNsZSBjeD0iMTciIGN5PSItNTUiIHI9IjciIGZpbGw9IiNmMWQ3N2EiLz4KICAgIDwhLS0gTmlrb2xhdXNtw7x0emUgKEtsYXNzZSAibXVldHplIjoga2FubiBwZXIgQ1NTIGF1c2dlYmxlbmRldCB3ZXJkZW4pIC0tPgogICAgPGcgY2xhc3M9Im11ZXR6ZSI+CiAgICAgIDxwYXRoIGQ9Ik05IC01OSBRMTggLTY2IDI2IC01OCBMMzMgLTc2IFoiIGZpbGw9IiNkMzJmMmYiIHN0cm9rZT0ibm9uZSIvPgogICAgICA8cmVjdCB4PSI4IiB5PSItNjEiIHdpZHRoPSIxOSIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSJub25lIi8+CiAgICAgIDxjaXJjbGUgY3g9IjMzIiBjeT0iLTc2IiByPSIzIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9Im5vbmUiLz4KICAgIDwvZz4KICA8L2c+PC9zdmc+Cg==" alt="">
     </div>
     <a class="logo" href="#start" aria-label="MyBike – zur Startseite">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 480 170" class="logo-bild" aria-hidden="true">
@@ -1925,15 +1942,15 @@
   <footer id="kontakt">
     <p class="gruss">🎄 Frohe Weihnachten und einen guten Rutsch ins neue Jahr! 🎄</p>
     <nav class="fuss-links" aria-label="Produkte">
-      <a href="#produkt-schaltwerk">Ventaro Trail X12 Schaltwerk</a>
-      <a href="#produkt-kurbel">Ventaro Strada R50 Kurbelgarnitur</a>
-      <a href="#produkt-reifen">Asfaltia Veloce 2 Rennradreifen</a>
-      <a href="#produkt-sattel">Sellwood S17 Ledersattel</a>
-      <a href="#produkt-kassette">Kassette &amp; Kette – Verschleiß-Set</a>
+      <a href="produkt-schaltwerk.html">Ventaro Trail X12 Schaltwerk</a>
+      <a href="produkt-kurbel.html">Ventaro Strada R50 Kurbelgarnitur</a>
+      <a href="produkt-reifen.html">Asfaltia Veloce 2 Rennradreifen</a>
+      <a href="produkt-sattel.html">Sellwood S17 Ledersattel</a>
+      <a href="produkt-kassette.html">Kassette &amp; Kette – Verschleiß-Set</a>
     </nav>
     <p>© 2026 MyBike – Fahrradteile &amp; Werkstatt</p>
     <address>Musterstraße 1 · 12345 Musterstadt · info@mybike.example</address>
-    <p class="rechtliches"><a href="#faq">FAQ</a> · <a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></p>
+    <p class="rechtliches"><a href="faq.html">FAQ</a> · <a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></p>
     <p class="credits"><button type="button" class="link-knopf" data-statistik-einstellungen>Datenschutz-Einstellungen</button> · <a href="#bildnachweis">Bildnachweis</a> · Produktfotos: Wikimedia Commons (CC BY-SA). Alle Marken, Texte und Preise sind Beispieldaten für ein fiktives Shop-Projekt.</p>
   </footer>
 
