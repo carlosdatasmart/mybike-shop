@@ -52,15 +52,81 @@
 
       <h2>Chat-Assistent „Radl“</h2>
       <p id="chat-status" class="hinweis-klein" hidden></p>
+
+      <h3>Kosten</h3>
+      <div class="kennzahlen">
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-heute">–</span><span class="kennzahl-name">Kosten heute</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-monat">–</span><span class="kennzahl-name">Kosten diesen Monat</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-hochrechnung">–</span><span class="kennzahl-name">Hochrechnung Monat</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-budget">–</span><span class="kennzahl-name">vom Monatsbudget</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-schnitt">–</span><span class="kennzahl-name">Ø je Gespräch</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-teuerstes">–</span><span class="kennzahl-name">teuerstes Gespräch</span></p>
+      </div>
+
+      <h3>Nutzung und Tokens (30 Tage)</h3>
       <div class="kennzahlen">
         <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-gespraeche">–</span><span class="kennzahl-name">Gespräche</span></p>
-        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-antworten">–</span><span class="kennzahl-name">Antworten</span></p>
-        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-kosten">–</span><span class="kennzahl-name">Kosten (USD)</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-antworten">–</span><span class="kennzahl-name">Fragen</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-fragen-je">–</span><span class="kennzahl-name">Ø Fragen je Gespräch</span></p>
         <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-tokens">–</span><span class="kennzahl-name">Tokens (ein / aus)</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-cache">–</span><span class="kennzahl-name">Tokens aus dem Cache</span></p>
         <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-zeit">–</span><span class="kennzahl-name">Ø Antwortzeit</span></p>
-        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-probleme">–</span><span class="kennzahl-name">Fehler / abgelehnt / gekürzt</span></p>
       </div>
-      <p class="hinweis-klein">Quelle: Tabelle chat_protokoll (nur der Admin darf lesen). Fragen und Antworten werden nach 30 Tagen geleert.</p>
+
+      <h3>Fehler und Ablehnungen (30 Tage)</h3>
+      <div class="kennzahlen">
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-fehler">–</span><span class="kennzahl-name">Fehler</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-abgelehnt">–</span><span class="kennzahl-name">abgelehnt</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-gekuerzt">–</span><span class="kennzahl-name">gekürzt</span></p>
+        <p class="kennzahl"><span class="kennzahl-wert" id="wert-chat-fehlerquote">–</span><span class="kennzahl-name">Fehlerquote</span></p>
+      </div>
+      <p class="hinweis-klein" id="chat-fehlercodes"></p>
+
+      <h3>Gespräche je Tag (14 Tage)</h3>
+      <div class="tabelle-rahmen">
+        <table>
+          <thead>
+            <tr><th scope="col">Tag</th><th scope="col">Gespräche</th><th scope="col">Fragen</th><th scope="col">Kosten</th></tr>
+          </thead>
+          <tbody id="chat-tage"></tbody>
+        </table>
+      </div>
+
+      <h3>Ansichten und Geräte (30 Tage)</h3>
+      <div class="tabelle-rahmen">
+        <table>
+          <thead>
+            <tr><th scope="col">Ansicht oder Gerät</th><th scope="col">Fragen</th></tr>
+          </thead>
+          <tbody id="chat-seiten"></tbody>
+        </table>
+      </div>
+
+      <h3>Kosten je Modell und Prompt-Version (30 Tage)</h3>
+      <div class="tabelle-rahmen">
+        <table>
+          <thead>
+            <tr><th scope="col">Modell</th><th scope="col">Prompt-Version</th><th scope="col">Fragen</th><th scope="col">Kosten</th><th scope="col">je Frage</th></tr>
+          </thead>
+          <tbody id="chat-versionen"></tbody>
+        </table>
+      </div>
+
+      <p class="hinweis-klein">Quelle: Tabelle chat_protokoll über die Funktion chat_dashboard (nur der Admin bekommt Zahlen).
+        Beträge in US-Dollar wie bei Anthropic. Fragen und Antworten werden nach 30 Tagen geleert, die Zahlen bleiben.</p>
+
+      <h2>Kontaktanfragen aus dem Chat</h2>
+      <p id="kontakt-status" class="hinweis-klein" role="status"></p>
+      <div class="tabelle-rahmen">
+        <table>
+          <thead>
+            <tr><th scope="col">Eingang</th><th scope="col">Name</th><th scope="col">E-Mail</th><th scope="col">Anliegen</th><th scope="col">Status</th><th scope="col"></th></tr>
+          </thead>
+          <tbody id="kontakt-zeilen"></tbody>
+        </table>
+      </div>
+      <p class="hinweis-klein">Personenbezogene Daten: nur zum Antworten nutzen, nicht weitergeben.
+        Jede Anfrage wird 90 Tage nach dem Eingang automatisch gelöscht.</p>
     </div>
   </main>
 

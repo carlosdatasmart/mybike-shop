@@ -1,6 +1,7 @@
 /* ==========================================================
    MyBike – Statistik-Dashboard (dashboard.html), nur für die Rolle admin
-   Die Zahlen rechnet die Datenbank (Funktion dashboard_kennzahlen).
+   Die Zahlen rechnet die Datenbank (Funktionen dashboard_kennzahlen, chat_dashboard).
+   Kontaktanfragen: lesen und „erledigt“ setzen, beides nur für den Admin (RLS).
    Schutz: RLS auf events lässt nur den Admin lesen. Ein normales Konto
    bekäme von der Funktion nur Nullen – auch wenn es diese Prüfung umgeht.
    Daten nur als Text einsetzen (textContent), nie als HTML.
@@ -58,23 +59,126 @@
     });
   }
 
-  // Chat-Kennzahlen (Funktion chat_kennzahlen aus supabase/chat_protokoll.sql)
+  // ---------- Chat-Assistent (Funktion chat_dashboard aus supabase/chat_dashboard.sql) ----------
+  const BUDGET_USD_MONAT = 5;      // selbst gesetztes Monatsbudget für den Chat (kein Geheimnis)
+  const usd = new Intl.NumberFormat("de-DE", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const datum = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+  const zeitpunkt = new Intl.DateTimeFormat("de-DE", { dateStyle: "short", timeStyle: "short" });
+
+  // Tabelle füllen: zeilen = Liste von Listen mit Text (nur textContent)
+  function tabelle(id, zeilen, leerText, spalten) {
+    const tbody = document.getElementById(id);
+    tbody.replaceChildren();
+    if (!zeilen.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = spalten;
+      td.textContent = leerText;
+      tr.append(td);
+      tbody.append(tr);
+      return;
+    }
+    for (const zeile of zeilen) {
+      const tr = document.createElement("tr");
+      for (const wert of zeile) {
+        const td = document.createElement("td");
+        if (wert instanceof Node) td.append(wert); else td.textContent = wert;
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+  }
+
   async function zeigeChat() {
     const chatStatus = document.getElementById("chat-status");
-    const { data: c, error } = await db.rpc("chat_kennzahlen", { tage: 30 });
+    const { data: c, error } = await db.rpc("chat_dashboard");
     if (error || !c) {
-      console.warn("Chat-Kennzahlen:", error);
-      chatStatus.textContent = "Chat-Zahlen nicht verfügbar. Ist supabase/chat_protokoll.sql ausgeführt?";
+      console.warn("Chat-Dashboard:", error);
+      chatStatus.textContent = "Chat-Zahlen nicht verfügbar. Ist supabase/chat_dashboard.sql ausgeführt?";
       chatStatus.hidden = false;
       return;
     }
-    const usd = new Intl.NumberFormat("de-DE", { style: "currency", currency: "USD", maximumFractionDigits: 4 });
+
+    // Kosten
+    const hochrechnung = c.tag_im_monat > 0 ? c.kosten_monat / c.tag_im_monat * c.tage_im_monat : 0;
+    setze("wert-chat-heute", usd.format(c.kosten_heute));
+    setze("wert-chat-monat", usd.format(c.kosten_monat));
+    setze("wert-chat-hochrechnung", usd.format(hochrechnung));
+    setze("wert-chat-budget", `${prozent.format(hochrechnung / BUDGET_USD_MONAT)} von ${usd.format(BUDGET_USD_MONAT)}`);
+    setze("wert-chat-schnitt", c.gespraeche > 0 ? usd.format(c.kosten_je_gespraech_schnitt) : "–");
+    setze("wert-chat-teuerstes", c.gespraeche > 0 ? usd.format(c.kosten_je_gespraech_max) : "–");
+
+    // Nutzung und Tokens
     setze("wert-chat-gespraeche", zahl.format(c.gespraeche));
-    setze("wert-chat-antworten", zahl.format(c.antworten));
-    setze("wert-chat-kosten", usd.format(c.kosten_usd));
+    setze("wert-chat-antworten", zahl.format(c.fragen));
+    setze("wert-chat-fragen-je", c.gespraeche > 0 ? zahl.format(c.fragen_je_gespraech) : "–");
     setze("wert-chat-tokens", `${zahl.format(c.input_tokens)} / ${zahl.format(c.output_tokens)}`);
-    setze("wert-chat-zeit", c.antworten > 0 ? `${zahl.format(c.antwortzeit_ms / 1000)} s` : "–");
-    setze("wert-chat-probleme", `${zahl.format(c.fehler)} / ${zahl.format(c.abgelehnt)} / ${zahl.format(c.gekuerzt)}`);
+    setze("wert-chat-cache", "0 (nicht genutzt)");
+    setze("wert-chat-zeit", c.fragen > 0 ? `${zahl.format(c.antwortzeit_ms / 1000)} s` : "–");
+
+    // Fehler und Ablehnungen
+    const st = c.status || {};
+    const fehler = st.fehler || 0;
+    setze("wert-chat-fehler", zahl.format(fehler));
+    setze("wert-chat-abgelehnt", zahl.format(st.abgelehnt || 0));
+    setze("wert-chat-gekuerzt", zahl.format(st.gekuerzt || 0));
+    setze("wert-chat-fehlerquote", c.fragen > 0 ? prozent.format(fehler / c.fragen) : "–");
+    setze("chat-fehlercodes", c.fehlercodes.length
+      ? "Fehlercodes: " + c.fehlercodes.map((f) => `${f.code} (${zahl.format(f.anzahl)})`).join(", ")
+      : "Keine Fehlercodes in den letzten 30 Tagen.");
+
+    // Tabellen
+    tabelle("chat-tage", c.je_tag.map((t) => [datum.format(new Date(t.tag + "T12:00:00")),
+      zahl.format(t.gespraeche), zahl.format(t.fragen), usd.format(t.kosten)]), "Noch keine Gespräche.", 4);
+    const geraete = Object.entries(c.geraete).map(([g, n]) => [`Gerät: ${g}`, zahl.format(n)]);
+    tabelle("chat-seiten", [...c.seiten.map((s) => [s.seite, zahl.format(s.fragen)]), ...geraete], "Noch keine Gespräche.", 2);
+    tabelle("chat-versionen", c.versionen.map((v) => [v.modell, v.version, zahl.format(v.fragen),
+      usd.format(v.kosten), usd.format(v.fragen > 0 ? v.kosten / v.fragen : 0)]), "Noch keine Gespräche.", 5);
+  }
+
+  // ---------- Kontaktanfragen (Tabelle kontaktanfragen, RLS: nur Admin) ----------
+  async function zeigeKontakte() {
+    const kontaktStatus = document.getElementById("kontakt-status");
+    const { data, error } = await db.from("kontaktanfragen")
+      .select("id, created_at, name, email, anliegen, status")
+      .order("status", { ascending: false })          // "neu" vor "erledigt"
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) {
+      console.warn("Kontaktanfragen:", error);
+      kontaktStatus.textContent = "Kontaktanfragen nicht verfügbar. Ist supabase/kontaktanfragen.sql ausgeführt?";
+      tabelle("kontakt-zeilen", [], "–", 6);
+      return;
+    }
+    const offen = data.filter((a) => a.status === "neu").length;
+    kontaktStatus.textContent = `${zahl.format(offen)} offen, ${zahl.format(data.length - offen)} erledigt.`;
+
+    tabelle("kontakt-zeilen", data.map((a) => {
+      let aktion = "";
+      if (a.status === "neu") {
+        aktion = document.createElement("button");
+        aktion.type = "button";
+        aktion.className = "button button-rahmen";
+        aktion.textContent = "Erledigt";
+        aktion.addEventListener("click", () => erledigt(a.id, aktion));
+      }
+      return [zeitpunkt.format(new Date(a.created_at)), a.name, a.email, a.anliegen, a.status, aktion];
+    }), "Noch keine Kontaktanfragen.", 6);
+  }
+
+  async function erledigt(id, knopf) {
+    knopf.disabled = true;
+    const { data, error } = await db.from("kontaktanfragen")
+      .update({ status: "erledigt", erledigt_at: new Date().toISOString() })
+      .eq("id", id)
+      .select("id");
+    if (error || !data || data.length !== 1) {
+      console.warn("Erledigt:", error);
+      document.getElementById("kontakt-status").textContent = "Nicht gespeichert: keine Zeile geändert (Rechte prüfen).";
+      knopf.disabled = false;
+      return;
+    }
+    await zeigeKontakte();
   }
 
   async function start() {
@@ -102,6 +206,7 @@
     zeigeKennzahlen(kennzahlen);
     bereich.hidden = false;
     await zeigeChat();
+    await zeigeKontakte();
   }
 
   abmeldenButton.addEventListener("click", async () => {

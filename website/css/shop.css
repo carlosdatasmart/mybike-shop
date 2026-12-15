@@ -1197,6 +1197,10 @@ body[data-ki-bilder="an"] .ki-hinweis { display: block; }
 .kennzahl { background: var(--karte); border: 1px solid var(--gold-dunkel); border-radius: 8px; padding: 14px; }
 .kennzahl-wert { display: block; font-size: 1.8rem; font-weight: bold; color: var(--gold-hell); }
 .kennzahl-name { display: block; font-size: 0.9rem; opacity: 0.85; }
+.verwaltung h3 { color: var(--gold-hell); font-size: 1.05rem; margin: 20px 0 4px; }
+#kontakt-zeilen td:nth-child(4) { white-space: pre-wrap; max-width: 360px; overflow-wrap: anywhere; }
+#kontakt-zeilen td:nth-child(3) { overflow-wrap: anywhere; }
+#kontakt-zeilen .button { padding: 6px 14px; }
 
 /* ---------- Chat-Assistent „Radl“ (js/chat-widget.js) ----------
    z-index 65: über dem Shop, aber UNTER dem Statistik-Banner (70).

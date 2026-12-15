@@ -198,3 +198,26 @@ speichert in `kontaktanfragen`. Die Website schreibt nie direkt in die Tabelle; 
 
 Nach dem Deploy stand im Protokoll `v4-2026-12-15` (der erste Klick auf „Deploy updates“ kam wieder nicht an).
 Die zwei Testanfragen bleiben bis zum Dashboard-Test (Teil C) stehen und werden sonst nach 90 Tagen gelöscht.
+
+## Tag 54 · Teil C: Chatbot im Admin-Dashboard (15.12.2026)
+
+`dashboard.html` zeigt jetzt (Funktion `chat_dashboard()` aus `supabase/chat_dashboard.sql`):
+Kosten heute und im Monat mit Hochrechnung und Budget (5 $ im Monat, `BUDGET_USD_MONAT` in `dashboard.js`),
+Kosten je Gespräch (Durchschnitt, teuerstes), Tokens ein/aus (Cache: nicht genutzt), Gespräche und Fragen je Tag,
+Ansichten, Geräte, Fehler, Ablehnungen, Fehlercodes sowie Kosten je Modell und Prompt-Version.
+Darunter die **Kontaktanfragen** mit dem Knopf „Erledigt“. Fragen und Antworten zeigt das Dashboard nicht.
+
+**Schutz:** `chat_dashboard()` läuft mit `security invoker`, also mit den Rechten der angemeldeten Person.
+RLS auf `chat_protokoll` und `kontaktanfragen` lässt nur den Admin lesen. Besucher dürfen die Funktion gar nicht aufrufen.
+
+| # | Gegenprobe | Erwartet | Ergebnis |
+|---|---|---|---|
+| T21 | Als Admin `dashboard.html` öffnen | alle Zahlen und Anfragen | ☑ 27 Gespräche, 93 Fragen, Monat 0,0249 $ (Hochrechnung 0,0514 $ = 1 % vom Budget), v1–v4, 2 Anfragen |
+| T22 | Als Admin „Erledigt“ klicken | Status `erledigt`, Zähler „1 offen, 1 erledigt“ | ☑ |
+| T23 | Ohne Anmeldung: Funktion aufrufen, Protokoll und Anfragen lesen, Anfrage ändern | alles verboten | ☑ jeweils 401 „permission denied“; Dashboard zeigt „Kein Zugriff“ |
+| T24 | Als Kunde (im SQL Editor simuliert: `role authenticated` + Konto-ID eines Kunden) | keine Zahlen, keine Anfragen, nichts änderbar | ☑ `is_admin = false`, Gespräche 0, Kosten 0, Protokoll 0 Zeilen, Anfragen 0 sichtbar, 0 änderbar |
+
+Hinweis zu T24: Die Anmeldung mit dem Kundenkonto schlug fehl (Passwort unbekannt). Deshalb wurde der Kunde im
+SQL Editor simuliert. Das prüft genau die Regeln in der Datenbank; das Dashboard selbst zeigt bei `is_admin = false`
+nur „Kein Zugriff“ (wie T23).
+Befund aus den Zahlen: 7 Fehler `schluessel_fehlt` stammen vom 14.12. (falsch benannter Secret, inzwischen gelöscht).

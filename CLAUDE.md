@@ -22,6 +22,7 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - `supabase/` – `schema.sql`, `seed.sql`, `admin.sql`, `tracking.sql` (Tabelle `events`, Dashboard, 30-Tage-Löschung)
   - `chat_protokoll.sql` – Protokoll des Chatbots (RLS, Maskierung, 30-Tage-Löschung der Texte)
   - `kontaktanfragen.sql` – Kontaktformular im Chat (nur die Funktion schreibt, nur Admin liest, 90-Tage-Löschung)
+  - `chat_dashboard.sql` – Funktion `chat_dashboard()`: Chat-Kosten, Tokens, Fehler, Versionen fürs Dashboard (security invoker)
   - `functions/chat/index.ts` – Edge Function zwischen Chat-Widget und Claude (Systemanweisung, Kostenbremse, CORS)
 - `chatbot-regeln.md` – **Original** der Systemanweisung, zehn Kundenfragen, sechs Testfragen
 - `tools/bilder_vorbereiten.py` – macht aus Originalen fertige Bilder
@@ -75,3 +76,5 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - **Kontaktformular** (Tag 54): Claude antwortet im festen Format `{antwort, aktion}`; `aktion` nur aus der Liste
   `keine` / `kontaktformular`. Formulardaten gehen mit `typ: "kontakt"` an die Funktion `chat`, nur sie schreibt in
   `kontaktanfragen`. Lesen und „erledigt“ nur für den Admin (RLS). Anfragen nach 90 Tagen löschen.
+- **Dashboard** (Tag 54, Teil C): Chat-Zahlen nur über `chat_dashboard()` (nur Zahlen, nie Fragen/Antworten),
+  Kontaktanfragen direkt aus `kontaktanfragen`. Nach jeder Änderung die Gegenprobe: als Kunde und ohne Login keine Zahlen.

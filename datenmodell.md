@@ -1,6 +1,6 @@
 # Datenmodell MyBike (Tag 47)
 
-Stand: 03.12.2026, ergänzt 08.12. (events), 10.12. (chat_protokoll), 15.12.2026 (Chatbot liest products; kontaktanfragen) · Entwurf von Claude, **von mir geprüft am: ________**
+Stand: 03.12.2026, ergänzt 08.12. (events), 10.12. (chat_protokoll), 15.12.2026 (Chatbot liest products; kontaktanfragen; chat_dashboard) · Entwurf von Claude, **von mir geprüft am: ________**
 
 MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
 Änderungen am Datenmodell kommen **zuerst in diese Datei**, dann ins SQL (`supabase/`).
@@ -259,7 +259,7 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | orders | nichts | eigene lesen | alle lesen |
 | order_items | nichts | eigene lesen | alle lesen |
 | events | nur einfügen (erlaubte Namen) | nur einfügen (erlaubte Namen) | alle lesen; Dashboard-Kennzahlen |
-| chat_protokoll | nichts | nichts | alle lesen; Chat-Kennzahlen im Dashboard |
+| chat_protokoll | nichts | nichts | alle lesen; Chat-Kosten und -Kennzahlen im Dashboard (`chat_dashboard`) |
 | kontaktanfragen | nichts | nichts | alle lesen; `status` auf erledigt setzen |
 
 Ändern oder Löschen von `events` ist über die Website **für niemanden** möglich, auch nicht für den Admin.
@@ -274,7 +274,14 @@ Besucher und Kunden können Anfragen weder lesen noch ändern, auch nicht ihre e
 Die Edge Function `chat` **liest** `products` seit 15.12.2026 mit dem **Publishable Key**, also mit den Rechten
 eines Besuchers (`anon`): nur aktive Produkte, nur die Spalten name, category, short_text, price_cents, details.
 Kunden, Bestellungen und Protokolle kann sie damit nicht lesen. Den Service-Schlüssel nutzt sie **nur** zum
-Schreiben ins `chat_protokoll`. Claude selbst hat keinen Zugang zur Datenbank.
+Schreiben ins `chat_protokoll` und in `kontaktanfragen`. Claude selbst hat keinen Zugang zur Datenbank.
+
+**Chat im Dashboard (Tag 54, Teil C):** Die Funktion `chat_dashboard()` (`supabase/chat_dashboard.sql`) rechnet aus
+`chat_protokoll` Kosten heute und im Monat (mit Hochrechnung), Kosten je Gespräch (Durchschnitt, teuerstes), Tokens,
+Gespräche und Fragen je Tag, Ansichten, Geräte, Fehler und Ablehnungen sowie Kosten je Modell und Prompt-Version.
+Sie läuft mit den Rechten der angemeldeten Person (`security invoker`): Wegen RLS bekommt nur der Admin echte Zahlen,
+ein Kunde nur Nullen, Besucher dürfen sie gar nicht aufrufen. Texte (Fragen, Antworten) gibt sie nicht aus.
+Die Kontaktanfragen liest das Dashboard direkt aus `kontaktanfragen` (RLS: nur Admin) und setzt dort `status`.
 
 Geschützt wird **in der Datenbank** (Rechte mit `grant` + Zugriffsregeln mit RLS), nicht auf der Website.
 
