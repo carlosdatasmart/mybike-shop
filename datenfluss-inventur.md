@@ -1,6 +1,6 @@
 # Datenfluss-Inventur MyBike (Tag 55, Schritt 2)
 
-Stand: 15.12.2026 · Inventur von Claude aus dem Code, **von mir geprüft am: ________**
+Stand: 15.12.2026 · Inventur von Claude aus dem Code, **von mir geprüft am: 15.12.2026**
 MyBike ist ein erfundener Demo-Shop. Grundlage für die Datenschutzerklärung (`#datenschutz` in `website/index.html`).
 
 Spalte **„In DSE?“** = steht es heute schon in der Datenschutzerklärung? (✅ ja · ⚠️ teilweise · ❌ nein)
@@ -73,4 +73,4 @@ sind nur Supabase und Brevo (geprüft mit Suche nach `https://`).
 
 ## 6. Meine eigene Liste (Schritt 1) im Vergleich
 
-Diese Punkte hatte ich **nicht** auf meiner Liste: ________
+Diese Punkte hatte ich **nicht** auf meiner Liste: **GitHub Pages speichert beim Aufruf die IP-Adresse (Server in den USA).** Die Inventur hat das gefunden; jetzt steht es in Abschnitt 2 der Datenschutzerklärung.
