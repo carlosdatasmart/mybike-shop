@@ -60,6 +60,8 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - Die Systemanweisung wird **zuerst in `chatbot-regeln.md`** geändert, dann wörtlich in
   `supabase/functions/chat/index.ts` (`SYSTEMANWEISUNG`) kopiert, dann `PROMPT_VERSION` in beiden erhöht.
   Nur Fakten aus dem Shop, nichts Erfundenes, **nichts Geheimes** in der Anweisung.
+- **Produkte kommen aus der Datenbank** (Tag 54): Die Funktion setzt sie bei jeder Frage an `{{PRODUKTE}}` ein und liest
+  dafür nur mit dem Publishable Key (Rolle anon, RLS), nur aktive Produkte und nur nötige Spalten. Keine Preise fest in die Anweisung.
 - Modell `claude-haiku-5-5`. Kostenbremse bleibt: höchstens 500 Zeichen je Frage, die letzten 10 Nachrichten,
   höchstens 400 Tokens je Antwort.
 - CORS nur für `https://carlosdatasmart.github.io`, `localhost` und `127.0.0.1`.

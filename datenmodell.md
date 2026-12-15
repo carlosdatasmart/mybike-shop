@@ -1,6 +1,6 @@
 # Datenmodell MyBike (Tag 47)
 
-Stand: 03.12.2026, ergänzt 08.12. (events) und 10.12.2026 (chat_protokoll) · Entwurf von Claude, **von mir geprüft am: ________**
+Stand: 03.12.2026, ergänzt 08.12. (events), 10.12. (chat_protokoll) und 15.12.2026 (Chatbot liest products) · Entwurf von Claude, **von mir geprüft am: ________**
 
 MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
 Änderungen am Datenmodell kommen **zuerst in diese Datei**, dann ins SQL (`supabase/`).
@@ -246,6 +246,11 @@ Gelöscht wird nur automatisch nach 30 Tagen in der Datenbank.
 
 `chat_protokoll` schreibt **nur** die Edge Function `chat` auf dem Server (mit dem dort hinterlegten
 Service-Schlüssel, der nie in die Website kommt). Die Website selbst kann die Tabelle weder lesen noch beschreiben.
+
+Die Edge Function `chat` **liest** `products` seit 15.12.2026 mit dem **Publishable Key**, also mit den Rechten
+eines Besuchers (`anon`): nur aktive Produkte, nur die Spalten name, category, short_text, price_cents, details.
+Kunden, Bestellungen und Protokolle kann sie damit nicht lesen. Den Service-Schlüssel nutzt sie **nur** zum
+Schreiben ins `chat_protokoll`. Claude selbst hat keinen Zugang zur Datenbank.
 
 Geschützt wird **in der Datenbank** (Rechte mit `grant` + Zugriffsregeln mit RLS), nicht auf der Website.
 
