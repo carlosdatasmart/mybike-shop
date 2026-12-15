@@ -894,6 +894,7 @@ function zeigeAnsicht() {
   let aktiv = null;
   if (ziel === "warenkorb") aktiv = "warenkorb";
   else if (ziel === "anmelden" || ziel === "konto") aktiv = "konto";
+  else if (ziel === "faq") aktiv = "faq";
   else if (istUnterseite && ziel.startsWith("produkt-")) aktiv = "produkte";
   document.querySelectorAll("[data-menue]").forEach((link) => {
     if (link.dataset.menue === aktiv) link.setAttribute("aria-current", "page");

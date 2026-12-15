@@ -10,6 +10,7 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
   - `js/db-client.js` – Supabase-Client und deutsche Fehlermeldungen
   - `js/datenbank.js` – Produkte aus `products` laden (DB überschreibt HTML, ohne DB: Kaufen gesperrt)
   - `js/konto.js` – Registrieren, Anmelden, Mein Konto (`#anmelden`, `#konto`)
+  - `js/faq.js` – FAQ aus der Tabelle `faq` in die Ansicht `#faq` (nur veröffentlichte, Mini-CMS Tag 56)
   - `admin.html` + `js/admin.js` – Verwaltung für die Rolle admin (nicht im Menü, noindex)
   - `dashboard.html` + `js/dashboard.js` – Statistik für die Rolle admin (nicht im Menü, noindex, wird nicht gezählt)
   - `js/statistik.js` – Einwilligungsbanner und `messeEreignis()` (vor `shop.js` laden)
@@ -21,11 +22,13 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - `datenmodell.md` – Tabellen, ER-Diagramm, Rollen-Matrix
 - `supabase/` – `schema.sql`, `seed.sql`, `admin.sql`, `tracking.sql` (Tabelle `events`, Dashboard, 30-Tage-Löschung)
   - `chat_protokoll.sql` – Protokoll des Chatbots (RLS, Maskierung, 30-Tage-Löschung der Texte)
+  - `faq.sql` – Mini-CMS (Tag 56): Tabelle `faq`, alle lesen Veröffentlichtes, nur Admin schreibt/sieht Entwürfe
   - `kontaktanfragen.sql` – Kontaktformular im Chat (nur die Funktion schreibt, nur Admin liest, 90-Tage-Löschung)
   - `chat_dashboard.sql` – Funktion `chat_dashboard()`: Chat-Kosten, Tokens, Fehler, Versionen fürs Dashboard (security invoker)
   - `functions/chat/index.ts` – Edge Function zwischen Chat-Widget und Claude (Systemanweisung, Kostenbremse, CORS)
 - `chatbot-regeln.md` – **Original** der Systemanweisung, zehn Kundenfragen, sechs Testfragen
 - `datenfluss-inventur.md` – welche Daten wohin gehen (Grundlage der Datenschutzerklärung, Tag 55)
+- `cms-plan.md` – Plan des Mini-CMS (Tag 56): welche Inhalte, wer pflegt, Rechtematrix
 - `tools/bilder_vorbereiten.py` – macht aus Originalen fertige Bilder
 
 ## Regeln
@@ -55,6 +58,15 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - Impressum nach § 5 DDG: erfundene Musteradresse, sonst Platzhalter in [eckigen Klammern], Demo-Hinweis, **kein OS-Link**.
 - Aktuelle Gesetzesnamen: DDG (nicht TMG), TDDDG (nicht TTDSG). Keine Rechtsberatung.
 - Commit und Push nur, wenn ich ausdrücklich darum bitte.
+
+## CMS (Tag 56)
+- **FAQ werden nur im Admin-Bereich gepflegt** (`admin.html`, Bereich „Inhalte: FAQ“), nicht im Code. Nur die Rolle admin
+  schreibt; Besucher, Kunden und der Chatbot sehen **nur `status = veroeffentlicht`** (RLS in `supabase/faq.sql`).
+- **Eine Quelle:** Shop-Ansicht `#faq` und Chatbot (`{{FAQ}}` in der Systemanweisung) lesen dieselbe Tabelle.
+- Antworten nur als **Klartext**, Anzeige nur mit `textContent` (kein HTML, kein Markdown).
+- Die Liste im HTML von `#faq` ist der Stand für Suchmaschinen/KI-Crawler ohne JavaScript; nach größeren
+  Änderungen im CMS dort nachziehen. Keine Personendaten in `faq`.
+- Neue Inhaltsart fürs CMS: zuerst `cms-plan.md` und `datenmodell.md`, dann SQL, dann Verwaltung und Anzeige.
 
 ## Statistik (Tracking)
 - **Messen nur mit Einwilligung** („Akzeptieren“ im Banner). Ohne Einwilligung wird nichts gesendet.

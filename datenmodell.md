@@ -1,6 +1,6 @@
 # Datenmodell MyBike (Tag 47)
 
-Stand: 03.12.2026, ergänzt 08.12. (events), 10.12. (chat_protokoll), 15.12.2026 (Chatbot liest products; kontaktanfragen; chat_dashboard) · Entwurf von Claude, **von mir geprüft am: 15.12.2026**
+Stand: 03.12.2026, ergänzt 08.12. (events), 10.12. (chat_protokoll), 15.12.2026 (Chatbot liest products; kontaktanfragen; chat_dashboard; faq für das CMS, Tag 56) · Entwurf von Claude, **von mir geprüft am: 15.12.2026**
 
 MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
 Änderungen am Datenmodell kommen **zuerst in diese Datei**, dann ins SQL (`supabase/`).
@@ -16,6 +16,7 @@ MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
 | `events` | Statistik-Ereignisse, **ohne Personenbezug**, nur mit Einwilligung | `js/statistik.js` |
 | `chat_protokoll` | eine Zeile je Chatbot-Antwort: Kosten, Tokens, Status; Texte maskiert und nach 30 Tagen gelöscht | Edge Function `chat` |
 | `kontaktanfragen` | Anfragen aus dem Kontaktformular im Chat (Name, E-Mail, Anliegen); nach 90 Tagen gelöscht | Edge Function `chat` |
+| `faq` | häufige Fragen und Antworten (CMS, Tag 56): Entwurf oder veröffentlicht, **ohne Personenbezug** | Ansicht `#faq`, Chatbot, Verwaltung |
 | *Login-Dienst* (`auth.users`) | Konten: E-Mail, Passwort **nur als Hashwert** | verwaltet Supabase, nicht unsere Tabelle |
 
 **Nicht in der Datenbank:** Warenkorb (bleibt im Browser bis zur Bestellung), Bilder (Dateien im Projekt,
@@ -139,6 +140,22 @@ Daten** (Name, E-Mail): nur die nötigen Felder, Zweck und Datenschutz-Link steh
 | `status` | text | `neu` oder `erledigt`, Standard `neu` | neu |
 | `erledigt_at` | timestamptz | Zeitpunkt „erledigt“, sonst leer | – |
 
+### faq – häufige Fragen (CMS, Stand 15.12.2026)
+
+Inhalt für das Mini-CMS (Plan: `cms-plan.md`). **Gepflegt nur vom Admin** in `admin.html`, ohne Code.
+**Website und Chatbot lesen dieselbe Tabelle**, aber nur Zeilen mit `status = veroeffentlicht`.
+Antworten sind **reiner Text** (kein HTML, kein Markdown) und werden nur mit `textContent` angezeigt.
+Keine Personendaten, auch kein „geändert von“. Steht für sich, keine Beziehung zu anderen Tabellen.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**, fortlaufend | 1 |
+| `frage` | text | Pflicht, 5 bis 200 Zeichen | Was kostet der Versand? |
+| `antwort` | text | Pflicht, 5 bis 1000 Zeichen, nur Text | 4,90 €, ab 50 € Warenwert kostenlos. |
+| `reihenfolge` | integer | 1 bis 999, kleine Zahl steht oben, Standard 100 | 10 |
+| `status` | text | `entwurf` oder `veroeffentlicht`, Standard `entwurf` | veroeffentlicht |
+| `aktualisiert_am` | timestamptz | setzt die Datenbank bei jedem Speichern (Trigger) | 2026-12-15 16:00+01 |
+
 ## 3. Schlüssel und Beziehungen
 
 | Beziehung | Art | Lesen in beide Richtungen |
@@ -223,6 +240,14 @@ erDiagram
         text page
         text device
     }
+    FAQ {
+        bigint id PK
+        text frage
+        text antwort
+        integer reihenfolge
+        text status "entwurf oder veroeffentlicht"
+        timestamptz aktualisiert_am
+    }
     PRODUCTS {
         text id PK "Artikelkennung"
         text name
@@ -261,6 +286,7 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | events | nur einfügen (erlaubte Namen) | nur einfügen (erlaubte Namen) | alle lesen; Dashboard-Kennzahlen |
 | chat_protokoll | nichts | nichts | alle lesen; Chat-Kosten und -Kennzahlen im Dashboard (`chat_dashboard`) |
 | kontaktanfragen | nichts | nichts | alle lesen; `status` auf erledigt setzen |
+| faq | veröffentlichte lesen | veröffentlichte lesen | alle lesen (auch Entwürfe), anlegen, ändern, veröffentlichen, löschen |
 
 Ändern oder Löschen von `events` ist über die Website **für niemanden** möglich, auch nicht für den Admin.
 Gelöscht wird nur automatisch nach 30 Tagen in der Datenbank.
@@ -292,6 +318,9 @@ und `conversation_id` (nie Name und E-Mail), schickt das maskierte Anliegen an C
 E-Mail **aus `kontaktanfragen`** (nie aus dem Browser) und verschickt den vom Admin geprüften Text über **Brevo**.
 Schlüssel und Absender stehen nur als Secrets in Supabase (`BREVO_API_KEY`, `BREVO_ABSENDER`). Danach setzt sie
 `status = erledigt` (Recht des Admins). Der Text der E-Mail wird nicht gespeichert. Keine neue Tabelle, keine neuen Rechte.
+
+**FAQ (CMS, Tag 56):** Die Funktion `chat` liest bei jeder Frage die **veröffentlichten** FAQ mit dem Publishable Key
+(Rolle `anon`, RLS), nur `frage` und `antwort`, und setzt sie an `{{FAQ}}` in die Systemanweisung. Entwürfe sieht sie nie.
 
 Geschützt wird **in der Datenbank** (Rechte mit `grant` + Zugriffsregeln mit RLS), nicht auf der Website.
 

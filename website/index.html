@@ -69,6 +69,7 @@
       <a href="#produkte" data-menue="produkte">Produkte</a>
       <a href="#kurs">Montagekurs</a>
       <a href="#filialen">Filialen</a>
+      <a href="#faq" data-menue="faq">FAQ</a>
       <a href="#kontakt">Kontakt</a>
       <a href="#anmelden" data-menue="konto" id="konto-link">Anmelden</a>
     </nav>
@@ -1659,6 +1660,27 @@
   </main>
 
 
+  <!-- ========== FAQ (Mini-CMS, Tag 56) ==========
+       Die Fragen kommen aus der Tabelle faq (nur veröffentlichte, js/faq.js).
+       Die Liste hier im HTML ist der Stand beim Veröffentlichen: Sie sehen auch
+       Suchmaschinen und KI-Crawler ohne JavaScript. Die Datenbank überschreibt sie. -->
+  <main class="ansicht bildnachweis datenschutz" id="faq" data-titel="Häufige Fragen (FAQ) – MyBike" hidden>
+    <h1>Häufige Fragen</h1>
+    <p>Antworten zu Versand, Rückgabe, Aktionen und Workshop. Noch Fragen? Frag unseren Chat-Assistenten „Radl“ unten rechts.</p>
+    <div class="faq-liste" id="faq-liste">
+      <details><summary>Was kostet der Versand?</summary><p>Der Versand kostet 4,90 €. Ab 50,00 € Warenwert (nach Abzug eines Rabatts) ist er kostenlos.</p></details>
+      <details><summary>Wie schnell wird geliefert?</summary><p>Ist der Artikel auf Lager, kommt er in 2–4 Werktagen. Du kannst ihn auch in einer Filiale abholen.</p></details>
+      <details><summary>Kann ich einen Artikel zurückgeben?</summary><p>Ja, du hast 30 Tage Rückgaberecht.</p></details>
+      <details><summary>Wie funktioniert das Glücksrad?</summary><p>Auf der Startseite kannst du einmal drehen und 10, 20 oder 50 % Rabatt gewinnen. Der Rabatt wird im Warenkorb automatisch abgezogen und gilt für eine Bestellung.</p></details>
+      <details><summary>Was kostet der Workshop „Baue dein eigenes Fahrrad“?</summary><p>Der Workshop dauert 2 Tage, hat höchstens 8 Teilnehmende und kostet 249 € inklusive Werkzeug und Material. Anmelden kannst du dich auf der Startseite über „Jetzt Platz sichern“.</p></details>
+      <details><summary>Kann ich hier wirklich bestellen?</summary><p>Nein. MyBike ist ein Demo-Shop aus einem Kursprojekt: Es wird nichts verkauft, bezahlt oder verschickt.</p></details>
+      <details><summary>Gibt es eine Weihnachtsaktion?</summary><p>Bei Bestellung bis zum 18.12. gibt es eine kostenlose Geschenkverpackung.</p></details>
+    </div>
+    <p class="hinweis-klein" id="faq-hinweis">Demo-Shop: Alle Angaben sind Beispieldaten.</p>
+    <p class="zurueck"><a href="#start">← Zur Startseite</a></p>
+  </main>
+
+
   <main class="ansicht bildnachweis" id="bildnachweis" data-titel="Bildnachweis – MyBike" hidden>
     <h1>Bildnachweis</h1>
     <p>Hier steht, woher die Bilder dieses Shops stammen und unter welcher Lizenz wir sie nutzen. MyBike ist ein erfundener Shop aus einem Kursprojekt; alle Produkte, Marken, Texte und Preise sind Beispieldaten.</p>
@@ -1911,7 +1933,7 @@
     </nav>
     <p>© 2026 MyBike – Fahrradteile &amp; Werkstatt</p>
     <address>Musterstraße 1 · 12345 Musterstadt · info@mybike.example</address>
-    <p class="rechtliches"><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></p>
+    <p class="rechtliches"><a href="#faq">FAQ</a> · <a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></p>
     <p class="credits"><button type="button" class="link-knopf" data-statistik-einstellungen>Datenschutz-Einstellungen</button> · <a href="#bildnachweis">Bildnachweis</a> · Produktfotos: Wikimedia Commons (CC BY-SA). Alle Marken, Texte und Preise sind Beispieldaten für ein fiktives Shop-Projekt.</p>
   </footer>
 
@@ -1977,6 +1999,7 @@
   <script src="js/shop.js"></script>
   <script src="js/datenbank.js"></script>
   <script src="js/konto.js"></script>
+  <script src="js/faq.js"></script>
   <script src="js/chat-widget.js"></script>
 
 </body>

@@ -1288,3 +1288,18 @@ body[data-ki-bilder="an"] .ki-hinweis { display: block; }
   .chat-start { right: 10px; bottom: 10px; }
   .chat-fenster { right: 8px; bottom: 8px; }
 }
+
+/* ---------- FAQ (Mini-CMS, Tag 56): Verwaltung und Shop-Ansicht #faq ---------- */
+.faq-karte fieldset { border: 0; padding: 0; margin: 0; }
+.faq-karte { margin-bottom: 14px; }
+.faq-entwurf { border-style: dashed; opacity: 0.9; }
+.faq-kopf { display: flex; gap: 10px; align-items: baseline; margin: 0 0 8px; }
+.faq-marke { color: var(--gold-hell); font-weight: bold; font-size: 0.9rem; }
+.faq-entwurf .faq-marke { color: #e0b060; }
+.faq-knoepfe { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.faq-liste { margin: 18px 0; }
+.faq-liste details { border-bottom: 1px solid #333; padding: 12px 0; }
+.faq-liste summary { cursor: pointer; color: var(--gold-hell); font-weight: bold; padding: 4px 0; }
+.faq-liste details p { margin: 8px 0 0; white-space: pre-line; }
+@media (max-width: 480px) { .faq-karte .feld-reihe { grid-template-columns: 1fr; } }
+.verwaltung .faq-karte input[type="text"] { width: 100%; text-align: left; }   /* Frage-Feld volle Breite */

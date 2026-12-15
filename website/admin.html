@@ -44,6 +44,37 @@
         </table>
       </div>
 
+      <h2 id="faq-titel">Inhalte: FAQ (CMS)</h2>
+      <p class="hinweis-klein">Häufige Fragen ohne Code pflegen. Nur „veröffentlicht“ erscheint im Shop unter
+        <a href="index.html#faq">FAQ</a> und im Chat „Radl“. Antworten nur als Text, kleine Zahl = weiter oben.</p>
+
+      <form id="faq-neu" class="formular-block faq-karte" novalidate>
+        <fieldset>
+          <legend>Neue Frage</legend>
+          <label class="feld">Frage (5–200 Zeichen)
+            <input name="frage" type="text" maxlength="200" required>
+          </label>
+          <label class="feld">Antwort (5–1000 Zeichen, nur Text)
+            <textarea name="antwort" rows="3" maxlength="1000" required></textarea>
+          </label>
+          <div class="feld-reihe">
+            <label class="feld">Reihenfolge (1–999)
+              <input name="reihenfolge" type="number" min="1" max="999" value="100" required>
+            </label>
+            <label class="feld">Status
+              <select name="status">
+                <option value="entwurf">Entwurf</option>
+                <option value="veroeffentlicht">Veröffentlicht</option>
+              </select>
+            </label>
+          </div>
+          <button class="button" type="submit">Anlegen</button>
+          <span class="zeilen-status" role="status"></span>
+        </fieldset>
+      </form>
+
+      <div id="faq-liste" aria-labelledby="faq-titel"></div>
+
       <h2>Kundenkonten</h2>
       <div class="tabelle-rahmen">
         <table>

@@ -30,6 +30,7 @@ Gesprächsnummer des Chats (`gespraechId`): nur im offenen Fenster, nicht gespei
 | `events` | Ereignis, Seite, Produkt, Betrag, **zufällige Sitzungs-ID** – kein Name/E-Mail/IP | 30 Tage (pg_cron) | `supabase/tracking.sql:35` | ✅ |
 | `chat_protokoll` | Frage + Antwort (maskiert), Gesprächs-ID, Seite, Gerät, Tokens, Kosten | Texte nach 30 Tagen geleert | `supabase/chat_protokoll.sql:34` | ✅ |
 | `kontaktanfragen` | Name, E-Mail, Anliegen, Gesprächs-ID, Status | 90 Tage nach Eingang | `supabase/kontaktanfragen.sql:30` | ✅ |
+| `faq` (Tag 56, CMS) | **keine Personendaten** (Frage, Antwort, Status) | vom Admin gepflegt | `supabase/faq.sql` | nicht nötig |
 
 **Hinweis:** Die Website legt beim Bestellen **keine** Bestellung in `orders` an (nur Ereignis `purchase` mit Einwilligung).
 Bestellungen gibt es nur als Beispieldaten aus `seed.sql`. → In der DSE ehrlich so beschreiben.
