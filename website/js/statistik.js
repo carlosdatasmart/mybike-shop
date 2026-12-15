@@ -66,7 +66,7 @@ function messeEreignis(name, daten = {}) {
 }
 
 
-// ---------- Banner und „Statistik-Einstellungen“ ----------
+// ---------- Banner und „Datenschutz-Einstellungen“ ----------
 (() => {
   const banner = document.getElementById("statistik-banner");
   const status = document.getElementById("statistik-status");

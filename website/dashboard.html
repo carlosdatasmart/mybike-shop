@@ -19,7 +19,11 @@
     dem Admin (RLS auf events + dashboard_kennzahlen mit security invoker).
   -->
   <header class="verwaltung-kopf">
-    <a href="admin.html">← Zur Verwaltung</a>
+    <nav class="verwaltung-nav" aria-label="Verwaltung">
+      <a href="index.html">← Zum Shop</a>
+      <a href="admin.html">Verwaltung</a>
+      <a href="dashboard.html" aria-current="page">Statistik</a>
+    </nav>
     <strong>MyBike – Statistik</strong>
     <button class="button button-rahmen" type="button" id="abmelden-button" hidden>Abmelden</button>
   </header>
@@ -160,7 +164,7 @@
   </main>
 
   <footer>
-    <p class="rechtliches"><a href="index.html#impressum">Impressum</a> · <a href="index.html#datenschutz">Datenschutz</a></p>
+    <p class="rechtliches"><a href="index.html#impressum">Impressum</a> · <a href="index.html#datenschutz">Datenschutz</a> · <a href="index.html#bildnachweis">Bildnachweis</a></p>
   </footer>
 
   <script src="js/vendor/supabase.js"></script>
