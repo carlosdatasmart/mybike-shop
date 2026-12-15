@@ -128,16 +128,30 @@
       <section class="vorschlag" id="vorschlag-bereich" aria-labelledby="vorschlag-titel" hidden>
         <h3 id="vorschlag-titel">Antwortentwurf</h3>
         <p class="hinweis-klein" id="vorschlag-an"></p>
-        <label for="vorschlag-text" class="sr-only">Antwortentwurf bearbeiten</label>
+        <label for="vorschlag-betreff" class="vorschlag-label">Betreff</label>
+        <input type="text" id="vorschlag-betreff" maxlength="150" value="Deine Anfrage bei MyBike">
+        <label for="vorschlag-text" class="vorschlag-label">Text</label>
         <textarea id="vorschlag-text" rows="10"></textarea>
         <p class="vorschlag-knoepfe">
-          <button type="button" class="button" id="vorschlag-kopieren">Text kopieren</button>
+          <button type="button" class="button" id="vorschlag-senden">Per E-Mail senden …</button>
+          <button type="button" class="button button-rahmen" id="vorschlag-kopieren">Text kopieren</button>
           <button type="button" class="button button-rahmen" id="vorschlag-schliessen">Schließen</button>
         </p>
+        <div class="vorschlag-bestaetigen" id="vorschlag-bestaetigen" hidden>
+          <p><strong>Diese Antwort jetzt per E-Mail senden?</strong></p>
+          <p id="bestaetigen-an"></p>
+          <p id="bestaetigen-betreff"></p>
+          <p id="bestaetigen-hinweis"></p>
+          <p>Das lässt sich nicht zurückholen.</p>
+          <p class="vorschlag-knoepfe">
+            <button type="button" class="button" id="bestaetigen-ja">Ja, jetzt senden</button>
+            <button type="button" class="button button-rahmen" id="bestaetigen-nein">Abbrechen</button>
+          </p>
+        </div>
         <p class="hinweis-klein" id="vorschlag-status" role="status"></p>
-        <p class="hinweis-klein">Entwurf von Claude (KI): Bitte prüfen, Platzhalter in [eckigen Klammern] ausfüllen und
-          selbst aus deinem E-Mail-Programm senden. <strong>Es wird nichts automatisch verschickt.</strong>
-          An Claude geht nur der Text des Anliegens, ohne Name und E-Mail.</p>
+        <p class="hinweis-klein">Entwurf von Claude (KI): Bitte prüfen und Platzhalter in [eckigen Klammern] ausfüllen.
+          <strong>Es wird nichts automatisch verschickt:</strong> erst nach „Per E-Mail senden …“ und deiner Bestätigung
+          (Versand über Brevo an die Adresse aus der Anfrage). An Claude geht nur der Text des Anliegens, ohne Name und E-Mail.</p>
       </section>
 
       <p class="hinweis-klein">Personenbezogene Daten: nur zum Antworten nutzen, nicht weitergeben.

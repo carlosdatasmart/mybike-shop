@@ -203,9 +203,11 @@
     anliegen.rows = 3; anliegen.maxLength = 1000; anliegen.required = true;
     anliegen.placeholder = "Worum geht es? (mindestens 10 Zeichen)";
 
-    // Falle für Programme: für Menschen unsichtbar, darf leer bleiben
+    // Falle für Programme: für Menschen unsichtbar, darf leer bleiben.
+    // Bewusst ein Name ohne Bedeutung: Felder wie "website" füllt das Autofill des Browsers
+    // sonst selbst aus – dann würde eine echte Anfrage still verworfen.
     const falle = document.createElement("input");
-    falle.type = "text"; falle.name = "website"; falle.tabIndex = -1; falle.autocomplete = "off";
+    falle.type = "text"; falle.name = "mb-feld-7"; falle.tabIndex = -1; falle.autocomplete = "off";
     falle.className = "chat-falle"; falle.setAttribute("aria-hidden", "true");
 
     const meldung = document.createElement("p");

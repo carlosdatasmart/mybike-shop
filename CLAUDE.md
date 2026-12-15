@@ -81,3 +81,6 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - **Antwortvorschlag** (Bonus 2): nur für Admins (die Funktion prüft `is_admin()` mit der Anmeldung des Admins).
   An Claude geht nur das maskierte Anliegen, **nie Name oder E-Mail**. Nichts wird automatisch verschickt.
   Anweisung zuerst in `chatbot-regeln.md` (Block `vorschlag`), dann `VORSCHLAG_ANWEISUNG` + `VORSCHLAG_VERSION` in `index.ts`.
+- **E-Mail senden** (Bonus 3): nur der Admin, nur nach Bestätigung, Empfänger nur aus der Datenbank, Versand über Brevo.
+  `BREVO_API_KEY` und `BREVO_ABSENDER` stehen **nur** in Supabase (Edge Functions → Secrets), nie in einer Datei,
+  nie im Chat, nie in einem Screenshot. Text mit Platzhaltern `[…]` wird nicht gesendet.

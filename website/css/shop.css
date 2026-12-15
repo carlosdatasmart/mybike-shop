@@ -1206,6 +1206,11 @@ body[data-ki-bilder="an"] .ki-hinweis { display: block; }
 .vorschlag textarea { width: 100%; font: 1rem Georgia, serif; padding: 10px; line-height: 1.5; resize: vertical;
   background: #0b0b0b; color: #f2f2f2; border: 1px solid var(--gold-dunkel); border-radius: 8px; }
 .vorschlag-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.vorschlag-label { display: block; font-size: 0.9rem; margin: 8px 0 4px; }
+.vorschlag-bestaetigen { margin: 10px 0; padding: 10px 12px; border: 2px solid var(--gold-dunkel); border-radius: 8px; background: #1a1408; overflow-wrap: anywhere; }
+.vorschlag-bestaetigen p { margin: 4px 0; }
+.vorschlag input[type="text"] { width: 100%; text-align: left; padding: 8px 10px; font: 1rem Georgia, serif;
+  background: #0b0b0b; color: #f2f2f2; border: 1px solid var(--gold-dunkel); border-radius: 8px; }
 
 /* ---------- Chat-Assistent „Radl“ (js/chat-widget.js) ----------
    z-index 65: über dem Shop, aber UNTER dem Statistik-Banner (70).

@@ -182,6 +182,8 @@
   const vAn = document.getElementById("vorschlag-an");
   const vStatus = document.getElementById("vorschlag-status");
 
+  let aktuelleAnfrage = null;      // zu welcher Anfrage der Entwurf gehört (Bonus 3: Senden)
+
   async function vorschlagHolen(anfrage, knopf) {
     knopf.disabled = true;
     const altText = knopf.textContent;
@@ -196,6 +198,7 @@
       }
       // Den Namen setzen wir erst hier im Browser ein – Claude bekommt ihn nie.
       vText.value = data.vorschlag.split("[Name]").join(anfrage.name);
+      aktuelleAnfrage = anfrage;
       vAn.textContent = `An: ${anfrage.name} <${anfrage.email}> · Anfrage vom ${zeitpunkt.format(new Date(anfrage.created_at))}`;
       vStatus.textContent = data.gekuerzt ? "Hinweis: Der Entwurf wurde an der Längengrenze abgeschnitten." : "";
       vBereich.hidden = false;
@@ -219,6 +222,62 @@
   document.getElementById("vorschlag-schliessen").addEventListener("click", () => {
     vBereich.hidden = true;
     vText.value = "";
+    aktuelleAnfrage = null;
+    document.getElementById("vorschlag-bestaetigen").hidden = true;
+  });
+
+  // ---------- Antwort per E-Mail senden (Bonus 3) ----------
+  // Erst nach Bestätigung. Den Empfänger nimmt die Funktion aus der Datenbank, nicht von hier.
+  // Bestätigung auf der Seite statt confirm(): Manche Browser blockieren solche Fenster.
+  const vSenden = document.getElementById("vorschlag-senden");
+  const vBestaetigen = document.getElementById("vorschlag-bestaetigen");
+  const bJa = document.getElementById("bestaetigen-ja");
+
+  vSenden.addEventListener("click", () => {
+    if (!aktuelleAnfrage) return;
+    const betreff = document.getElementById("vorschlag-betreff").value.trim();
+    if (/\[[^\]]{1,60}\]/.test(vText.value)) {
+      vStatus.textContent = "Bitte zuerst alle Platzhalter in [eckigen Klammern] ausfüllen oder löschen.";
+      return;
+    }
+    vStatus.textContent = "";
+    document.getElementById("bestaetigen-an").textContent = `An: ${aktuelleAnfrage.name} <${aktuelleAnfrage.email}>`;
+    document.getElementById("bestaetigen-betreff").textContent = `Betreff: ${betreff}`;
+    document.getElementById("bestaetigen-hinweis").textContent =
+      aktuelleAnfrage.status === "erledigt" ? "Hinweis: Diese Anfrage ist schon als erledigt markiert." : "";
+    vBestaetigen.hidden = false;
+    bJa.focus();
+  });
+
+  document.getElementById("bestaetigen-nein").addEventListener("click", () => {
+    vBestaetigen.hidden = true;
+    vStatus.textContent = "Nicht gesendet.";
+    vSenden.focus();
+  });
+
+  bJa.addEventListener("click", async () => {
+    if (!aktuelleAnfrage) return;
+    vBestaetigen.hidden = true;
+    const betreff = document.getElementById("vorschlag-betreff").value.trim();
+    const text = vText.value.trim();
+    vSenden.disabled = true;
+    vStatus.textContent = "Wird gesendet …";
+    try {
+      const { data, error } = await db.functions.invoke("chat", {
+        body: { typ: "senden", anfrage_id: aktuelleAnfrage.id, betreff, text },
+      });
+      if (error || !data?.ok) {
+        let meldung = "Nicht gesendet.";
+        try { meldung = (await error?.context?.json())?.fehler || data?.fehler || meldung; } catch { /* leer */ }
+        vStatus.textContent = meldung;
+        return;
+      }
+      vStatus.textContent = `Gesendet ✓ an ${aktuelleAnfrage.email}. Die Anfrage ist jetzt erledigt.`;
+      aktuelleAnfrage.status = "erledigt";
+      await zeigeKontakte();
+    } finally {
+      vSenden.disabled = false;
+    }
   });
 
   async function erledigt(id, knopf) {

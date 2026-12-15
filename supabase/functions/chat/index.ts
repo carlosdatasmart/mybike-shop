@@ -23,6 +23,10 @@
 // Bonus 2: typ "vorschlag" – nur für den Admin (Anmeldung wird geprüft).
 // Claude schreibt einen Antwortentwurf zu einer Kontaktanfrage. Gesendet wird
 // nichts: Der Admin bearbeitet den Entwurf im Dashboard und verschickt ihn selbst.
+//
+// Bonus 3: typ "senden" – nur für den Admin. Verschickt den vom Admin geprüften
+// Text per E-Mail über Brevo. Empfänger kommt aus der Datenbank, nie aus dem Browser.
+// Schlüssel und Absender liegen nur in Supabase (Secrets BREVO_API_KEY, BREVO_ABSENDER).
 // =====================================================================
 
 import Anthropic from "npm:@anthropic-ai/sdk";
@@ -312,22 +316,27 @@ function shopWissen(produkte: string): string {
 
 let vorschlagStunde = { start: Date.now(), anzahl: 0 };   // Bremse: höchstens 30 Entwürfe je Stunde
 
-async function vorschlagErstellen(req: Request, eingabe: Record<string, unknown>, koepfe: Record<string, string>): Promise<Response> {
-  const anfrageId = Number(eingabe.anfrage_id);
-  if (!Number.isInteger(anfrageId) || anfrageId < 1) return antwortJson({ fehler: "Ungültige Anfrage." }, 400, koepfe);
-
-  // Mit der Anmeldung der Person aus dem Dashboard fragen (Publishable Key + ihr Token):
-  // So entscheidet die Datenbank (is_admin, RLS), nicht diese Funktion.
+// Mit der Anmeldung der Person aus dem Dashboard fragen (Publishable Key + ihr Token):
+// So entscheidet die Datenbank (is_admin, RLS), nicht diese Funktion. Kein Admin -> null.
+async function adminDb(req: Request) {
   const url = Deno.env.get("SUPABASE_URL");
   const schluessel = oeffentlicherSchluessel();
   const anmeldung = req.headers.get("Authorization") ?? "";
-  if (!url || !schluessel) return antwortJson({ fehler: "Gerade nicht verfügbar." }, 503, koepfe);
+  if (!url || !schluessel || !anmeldung) return null;
   const nutzerDb = createClient(url, schluessel, {
     global: { headers: { Authorization: anmeldung } },
     auth: { persistSession: false },
   });
   const { data: istAdmin } = await nutzerDb.rpc("is_admin");
-  if (istAdmin !== true) return antwortJson({ fehler: "Nur für Admins." }, 403, koepfe);
+  return istAdmin === true ? nutzerDb : null;
+}
+
+async function vorschlagErstellen(req: Request, eingabe: Record<string, unknown>, koepfe: Record<string, string>): Promise<Response> {
+  const anfrageId = Number(eingabe.anfrage_id);
+  if (!Number.isInteger(anfrageId) || anfrageId < 1) return antwortJson({ fehler: "Ungültige Anfrage." }, 400, koepfe);
+
+  const nutzerDb = await adminDb(req);
+  if (!nutzerDb) return antwortJson({ fehler: "Nur für Admins." }, 403, koepfe);
 
   const { data: anfrage, error } = await nutzerDb
     .from("kontaktanfragen")
@@ -391,6 +400,77 @@ async function vorschlagErstellen(req: Request, eingabe: Record<string, unknown>
   }
 }
 
+// ---------- Antwort per E-Mail senden (Bonus 3, nur Admin, über Brevo) ----------
+let sendenStunde = { start: Date.now(), anzahl: 0 };   // Bremse: höchstens 20 E-Mails je Stunde
+
+async function antwortSenden(req: Request, eingabe: Record<string, unknown>, koepfe: Record<string, string>): Promise<Response> {
+  const anfrageId = Number(eingabe.anfrage_id);
+  const betreff = typeof eingabe.betreff === "string" ? eingabe.betreff.replace(/\s+/g, " ").trim() : "";
+  const text = typeof eingabe.text === "string" ? eingabe.text.trim() : "";
+  if (!Number.isInteger(anfrageId) || anfrageId < 1) return antwortJson({ fehler: "Ungültige Anfrage." }, 400, koepfe);
+  if (betreff.length < 3 || betreff.length > 150) return antwortJson({ fehler: "Bitte einen Betreff (3 bis 150 Zeichen) angeben." }, 400, koepfe);
+  if (text.length < 10 || text.length > 5000) return antwortJson({ fehler: "Der Text muss 10 bis 5000 Zeichen lang sein." }, 400, koepfe);
+  if (/\[[^\]]{1,60}\]/.test(text)) {
+    return antwortJson({ fehler: "Im Text steht noch ein Platzhalter in [eckigen Klammern]. Bitte zuerst ausfüllen." }, 400, koepfe);
+  }
+
+  const nutzerDb = await adminDb(req);
+  if (!nutzerDb) return antwortJson({ fehler: "Nur für Admins." }, 403, koepfe);
+
+  const brevoSchluessel = Deno.env.get("BREVO_API_KEY");   // nur in Supabase (Secrets), nie in einer Datei
+  const absender = Deno.env.get("BREVO_ABSENDER");          // bei Brevo bestätigte Absender-Adresse
+  if (!brevoSchluessel || !absender) {
+    return antwortJson({ fehler: "Der E-Mail-Versand ist noch nicht eingerichtet (Secrets BREVO_API_KEY und BREVO_ABSENDER)." }, 503, koepfe);
+  }
+
+  // Empfänger NUR aus der Datenbank (RLS: nur Admin darf lesen)
+  const { data: anfrage, error } = await nutzerDb
+    .from("kontaktanfragen")
+    .select("id, name, email")
+    .eq("id", anfrageId)
+    .maybeSingle();
+  if (error || !anfrage) return antwortJson({ fehler: "Anfrage nicht gefunden." }, 404, koepfe);
+
+  if (Date.now() - sendenStunde.start > 3_600_000) sendenStunde = { start: Date.now(), anzahl: 0 };
+  if (sendenStunde.anzahl >= 20) return antwortJson({ fehler: "Zu viele E-Mails. Bitte später noch einmal." }, 429, koepfe);
+  sendenStunde.anzahl += 1;
+
+  let antwort: Response;
+  try {
+    antwort = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": brevoSchluessel, "content-type": "application/json", "accept": "application/json" },
+      body: JSON.stringify({
+        sender: { name: "MyBike-Team", email: absender },
+        to: [{ email: anfrage.email, name: anfrage.name }],
+        subject: betreff,
+        textContent: text,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    return antwortJson({ fehler: "Brevo ist gerade nicht erreichbar. Es wurde nichts gesendet." }, 503, koepfe);
+  }
+  if (!antwort.ok) {
+    // Brevos eigene Begründung (z. B. "Key not found" oder "unrecognised IP address") hilft bei der Fehlersuche.
+    // Sie enthält keinen Schlüssel; E-Mail-Adressen werden trotzdem entfernt.
+    let grund = "";
+    try {
+      const fehlerText = await antwort.json() as { message?: unknown };
+      if (typeof fehlerText.message === "string") grund = maskieren(fehlerText.message).slice(0, 160);
+    } catch { /* keine Begründung */ }
+    console.error("Brevo-Fehler:", antwort.status, grund);   // keine Inhalte der E-Mail ins Log
+    const hinweis = antwort.status === 401 ? " (Schlüssel prüfen)" : antwort.status === 400 ? " (Absender bei Brevo bestätigt?)" : "";
+    return antwortJson({ fehler: `Brevo hat die E-Mail abgelehnt: Fehler ${antwort.status}${hinweis}${grund ? ` – Brevo: „${grund}“` : ""}. Es wurde nichts gesendet.` }, 502, koepfe);
+  }
+
+  // Gesendet: Anfrage als erledigt markieren (wieder mit den Rechten des Admins)
+  await nutzerDb.from("kontaktanfragen")
+    .update({ status: "erledigt", erledigt_at: new Date().toISOString() })
+    .eq("id", anfrageId);
+  return antwortJson({ ok: true }, 200, koepfe);
+}
+
 // ---------- Claude ----------
 const claude = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") ?? "", maxRetries: 1, timeout: 20_000 });
 
@@ -413,6 +493,7 @@ Deno.serve(async (req) => {
   }
   if (eingabe.typ === "kontakt") return await kontaktSpeichern(eingabe, koepfe);
   if (eingabe.typ === "vorschlag") return await vorschlagErstellen(req, eingabe, koepfe);
+  if (eingabe.typ === "senden") return await antwortSenden(req, eingabe, koepfe);
 
   const verlauf = pruefeVerlauf(eingabe.nachrichten);
   if (!verlauf) return antwortJson({ fehler: "Ungültige Anfrage." }, 400, koepfe);

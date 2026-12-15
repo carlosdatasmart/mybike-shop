@@ -78,6 +78,47 @@ Die lange Systemanweisung mit der Produktliste wird bei **jeder** Frage mitgesch
 
 ---
 
+## Bonus 2 – Antwortvorschlag mit Claude
+
+**Was passiert?** Bei einer Kontaktanfrage klickt der Admin auf „Antwortvorschlag“. Claude schreibt einen Entwurf,
+der Admin prüft und ändert ihn im Dashboard.
+
+**Die drei Sicherheitspunkte:**
+1. **Nur für Admins:** Die Funktion `chat` (`typ: "vorschlag"`) prüft `is_admin()` mit der Anmeldung des Admins.
+2. **An Claude geht nur das maskierte Anliegen** (E-Mail, Telefon, IBAN unkenntlich) – **nie Name oder E-Mail**.
+   Den Namen setzt erst der Browser an der Stelle `[Name]` ein.
+3. **Nichts wird automatisch verschickt.** Der Entwurf wird nicht gespeichert. Bremse: höchstens 30 Entwürfe je Stunde.
+
+---
+
+## Bonus 3 – Antwort per E-Mail senden (Brevo)
+
+**Ablauf:**
+```
+Admin prüft Entwurf + Betreff  →  „Per E-Mail senden …“  →  Bestätigung auf der Seite („Ja, jetzt senden“)
+→  Funktion chat (typ "senden")  →  prüft is_admin()  →  liest Name + E-Mail AUS DER DATENBANK
+→  Brevo verschickt  →  Anfrage wird „erledigt“
+```
+
+**Die fünf Sicherheitspunkte:**
+1. **Nur der Admin** und **nur nach Bestätigung** („Das lässt sich nicht zurückholen“).
+2. **Empfänger nur aus der Datenbank**, nie aus dem Browser – niemand kann eine fremde Adresse einschmuggeln.
+3. **Platzhalter-Sperre:** Steht noch `[…]` im Text, wird nicht gesendet (Website **und** Funktion prüfen).
+4. **Schlüssel nur in Supabase:** `BREVO_API_KEY` und `BREVO_ABSENDER` als Secrets – nie in Datei, Chat oder Screenshot.
+5. **Bremse:** höchstens 20 E-Mails je Stunde, Text 10–5000 Zeichen. Der E-Mail-Text wird nicht gespeichert.
+
+**Datenschutz:** Für den Versand gehen Name, E-Mail und Antworttext an Brevo (Anbieter in der EU) –
+steht in der Datenschutzerklärung (`#datenschutz`).
+
+**Fehlersuche am 15.12. (gute Geschichte für die Präsentation):**
+- Secrets kann man **nicht lesen** – aber `supabase secrets list` zeigt eine **Prüfsumme (SHA256)**.
+- `BREVO_API_KEY` und `BREVO_ABSENDER` hatten **dieselbe Prüfsumme** → in beiden stand derselbe Wert.
+- Im Brevo-Konto gab es **keinen API-Schlüssel** → neuen erzeugt, nur in Supabase eingetragen.
+- Danach: „Gesendet ✓“ und die E-Mail kam an.
+- **Lernpunkt:** Man kann prüfen, *ob* ein Geheimnis stimmt, ohne es selbst zu sehen.
+
+---
+
 ## Die Gegenprobe (wichtigster Punkt!)
 
 > **Versteckt ist nicht geschützt.** Geschützt wird in der Datenbank, nicht auf der Website.
@@ -90,6 +131,15 @@ Die lange Systemanweisung mit der Produktliste wird bei **jeder** Frage mitgesch
 
 **Warum klappt das?** Alle rufen **dieselbe** Funktion `chat_dashboard()` auf. Sie läuft mit den Rechten der
 angemeldeten Person (`security invoker`). Die RLS-Regeln lassen nur den Admin die Daten lesen.
+
+**Gegenprobe Bonus 3 (15.12.2026, direkt an der Funktion getestet, keine E-Mail verschickt):**
+
+| Test | Ergebnis |
+|---|---|
+| Senden ohne Anmeldung | „Nur für Admins.“ (403) ✅ |
+| Senden nur mit Publishable Key | „Nur für Admins.“ (403) ✅ |
+| Text mit `[Name]` | „Im Text steht noch ein Platzhalter …“ (400) ✅ |
+| Admin, nach Bestätigung | „Gesendet ✓“, E-Mail angekommen ✅ |
 
 ---
 
@@ -114,11 +164,22 @@ die letzten 10 Nachrichten, höchstens 400 Tokens je Antwort.
 **Wer hat die Systemanweisung geprüft?**
 Entwurf von Claude, von mir geprüft am 15.12.2026 (Version v4).
 
+**Schickt Claude die E-Mails selbst?**
+Nein. Claude schreibt nur einen Entwurf. Senden kann nur der Admin, nach Prüfung und Bestätigung.
+
+**Kann jemand über das Dashboard E-Mails an beliebige Adressen schicken?**
+Nein. Der Browser schickt nur die Nummer der Anfrage. Die Adresse liest die Funktion aus der Datenbank.
+
+**Bekommt Anthropic Name oder E-Mail der Kunden?**
+Nein. Für den Vorschlag geht nur das maskierte Anliegen an Claude. Name und E-Mail gehen nur an Brevo – zum Versand.
+
 ---
 
-## Demo-Ablauf (3 Minuten)
+## Demo-Ablauf (3–4 Minuten)
 
 1. Live-Shop öffnen → Chat → KI-Hinweis zeigen → „Was kostet der Sattel?“ → Preis aus der Datenbank.
 2. „Ich will mit einem Menschen sprechen.“ → Formular erscheint (mit Testdaten Mia Beispiel absenden).
-3. `dashboard.html` als Admin → Kosten, Tokens, Versionen, neue Anfrage → „Erledigt“ klicken.
-4. Abmelden → `dashboard.html` → „Kein Zugriff“ (Gegenprobe).
+3. `dashboard.html` als Admin → Kosten, Tokens, Versionen, neue Anfrage.
+4. Bonus: „Antwortvorschlag“ → Entwurf prüfen → „Per E-Mail senden …“ → Bestätigung zeigen
+   (an eine eigene Test-Adresse senden oder bei „Abbrechen“ stoppen).
+5. Abmelden → `dashboard.html` → „Kein Zugriff“ (Gegenprobe).

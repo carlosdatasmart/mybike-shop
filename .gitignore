@@ -10,3 +10,6 @@ bilder-original/
 Thumbs.db
 .DS_Store
 __pycache__/
+
+# Zwischenspeicher der Supabase-CLI (Tag 54)
+supabase/.temp/

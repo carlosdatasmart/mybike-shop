@@ -233,7 +233,7 @@ Dashboard, ersetzt Platzhalter wie `[Name]` und verschickt ihn selbst aus seinem
 Für Änderungen gilt dieselbe Regel wie oben: zuerst hier, dann wörtlich in `index.ts` (`VORSCHLAG_ANWEISUNG`),
 dann `VORSCHLAG_VERSION` erhöhen. `{{SHOPWISSEN}}` füllt die Funktion mit dem Abschnitt WISSEN der Systemanweisung
 (inklusive Produkte aus der Datenbank), damit die Fakten nur an einer Stelle stehen.
-Entwurf von Claude, **von mir geprüft am: ________**
+Entwurf von Claude, **von mir geprüft am: 15.12.2026**
 
 ```vorschlag
 ROLLE

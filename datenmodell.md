@@ -1,6 +1,6 @@
 # Datenmodell MyBike (Tag 47)
 
-Stand: 03.12.2026, ergänzt 08.12. (events), 10.12. (chat_protokoll), 15.12.2026 (Chatbot liest products; kontaktanfragen; chat_dashboard) · Entwurf von Claude, **von mir geprüft am: ________**
+Stand: 03.12.2026, ergänzt 08.12. (events), 10.12. (chat_protokoll), 15.12.2026 (Chatbot liest products; kontaktanfragen; chat_dashboard) · Entwurf von Claude, **von mir geprüft am: 15.12.2026**
 
 MyBike ist ein erfundener Shop. Alle Personen und Marken sind Beispiele.
 Änderungen am Datenmodell kommen **zuerst in diese Datei**, dann ins SQL (`supabase/`).
@@ -287,6 +287,11 @@ Die Kontaktanfragen liest das Dashboard direkt aus `kontaktanfragen` (RLS: nur A
 Admins** (Publishable Key + sein Token): `is_admin()` und RLS entscheiden, nicht die Funktion. Sie liest nur `anliegen`
 und `conversation_id` (nie Name und E-Mail), schickt das maskierte Anliegen an Claude und schreibt die Kosten ins
 `chat_protokoll` (Ansicht `#dashboard`). Keine neue Tabelle, keine neuen Rechte; gespeichert wird der Entwurf nicht.
+
+**Antwort senden (Bonus 3):** `typ: "senden"` prüft ebenso `is_admin()` mit der Anmeldung des Admins, liest Name und
+E-Mail **aus `kontaktanfragen`** (nie aus dem Browser) und verschickt den vom Admin geprüften Text über **Brevo**.
+Schlüssel und Absender stehen nur als Secrets in Supabase (`BREVO_API_KEY`, `BREVO_ABSENDER`). Danach setzt sie
+`status = erledigt` (Recht des Admins). Der Text der E-Mail wird nicht gespeichert. Keine neue Tabelle, keine neuen Rechte.
 
 Geschützt wird **in der Datenbank** (Rechte mit `grant` + Zugriffsregeln mit RLS), nicht auf der Website.
 
