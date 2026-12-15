@@ -25,6 +25,7 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
   - `chat_dashboard.sql` – Funktion `chat_dashboard()`: Chat-Kosten, Tokens, Fehler, Versionen fürs Dashboard (security invoker)
   - `functions/chat/index.ts` – Edge Function zwischen Chat-Widget und Claude (Systemanweisung, Kostenbremse, CORS)
 - `chatbot-regeln.md` – **Original** der Systemanweisung, zehn Kundenfragen, sechs Testfragen
+- `datenfluss-inventur.md` – welche Daten wohin gehen (Grundlage der Datenschutzerklärung, Tag 55)
 - `tools/bilder_vorbereiten.py` – macht aus Originalen fertige Bilder
 
 ## Regeln
@@ -42,6 +43,17 @@ Alles ist Beispieldaten: keine echte Firma, keine echten Marken, keine echten Ku
 - Rollen stehen nur in `profiles.role` und werden nur im SQL Editor vergeben.
 - Daten aus der Datenbank nur als Text einsetzen (`textContent`), nie als HTML.
 - Vor jedem Push alle Dateien und den Verlauf auf Schlüssel und Passwörter prüfen.
+
+## Rechtstexte (Tag 55)
+- **Datenschutzerklärung** = Ansicht `#datenschutz`, **Impressum** = Ansicht `#impressum` in `index.html`.
+  Beide im Fuß **jeder** Seite verlinkt (auch `admin.html` und `dashboard.html`).
+- **Bei jedem neuen Dienst, jeder neuen Tabelle mit Personendaten, jedem neuen Eintrag im Browser-Speicher und jeder
+  geänderten Löschfrist** die Datenschutzerklärung im selben Schritt anpassen: Abschnitt der Verarbeitung (Zweck,
+  Rechtsgrundlage, Empfänger, Drittland, Speicherdauer), Tabelle „Speicher in deinem Browser“, Tabelle „Empfänger auf
+  einen Blick“, ggf. Widerspruchs-Kasten – und das **Stand-Datum** oben setzen. Danach `datenfluss-inventur.md` nachziehen.
+- Nichts hineinschreiben, was der Shop nicht nutzt (keine kopierten Bausteine wie Google Analytics oder Newsletter).
+- Impressum nach § 5 DDG: erfundene Musteradresse, sonst Platzhalter in [eckigen Klammern], Demo-Hinweis, **kein OS-Link**.
+- Aktuelle Gesetzesnamen: DDG (nicht TMG), TDDDG (nicht TTDSG). Keine Rechtsberatung.
 - Commit und Push nur, wenn ich ausdrücklich darum bitte.
 
 ## Statistik (Tracking)

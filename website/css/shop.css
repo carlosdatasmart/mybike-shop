@@ -1192,6 +1192,16 @@ body[data-ki-bilder="an"] .ki-hinweis { display: block; }
 .datenschutz h3 { color: var(--gold-hell); font-size: 1.05rem; margin: 18px 0 6px; }
 .datenschutz ul { margin: 0 0 10px 1.2em; }
 
+/* ---------- Rechtstexte (Tag 55): Demo-Hinweis, Widerspruch-Kasten, Impressum, Fußlinks ---------- */
+.datenschutz .demo-hinweis { font-size: 0.95rem; opacity: 1; padding: 10px 14px; border: 1px dashed var(--gold-dunkel); border-radius: 8px; }
+.hinweis-kasten { margin: 16px 0; padding: 12px 16px; border: 2px solid var(--gold-dunkel); border-radius: 8px; background: #1a1408; }
+.hinweis-kasten h3 { margin-top: 0; }
+.bildnachweis .impressum-tabelle { min-width: 0; }   /* nicht breiter als das Handy */
+.impressum-tabelle th { width: 30%; }
+.impressum-tabelle td { overflow-wrap: anywhere; }
+.rechtliches { margin-top: 10px; font-size: 1rem; }
+.rechtliches a { display: inline-block; padding: 6px 4px; }   /* genug Fläche zum Tippen auf dem Handy */
+
 /* ---------- Dashboard (dashboard.html) ---------- */
 .kennzahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 16px 0; }
 .kennzahl { background: var(--karte); border: 1px solid var(--gold-dunkel); border-radius: 8px; padding: 14px; }
