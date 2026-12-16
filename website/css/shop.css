@@ -1090,6 +1090,39 @@ body.ohne-deko .schneefall { display: none; }                 /* Kasse ohne Deko
 .oben-links, .oben-rechts   { background-image: url("../bilder/deko-oben.webp"); }
 .unten-links, .unten-rechts { background-image: url("../bilder/deko-unten.webp"); }
 
+/* ----- Gelbe Lichterkette auf der Ecken-Deko (reines CSS, keine neue Datei) -----
+   Zwei Gruppen von Lichtpunkten (::before / ::after) funkeln abwechselnd. Positionen in % der Ecke,
+   daher wachsen und schrumpfen sie mit der Deko; die rechte Seite wird mit der Deko gespiegelt. */
+.ecke::before, .ecke::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  animation: funkeln 1.6s ease-in-out infinite alternate; }
+.ecke::after { animation-delay: -0.8s; }
+.oben-links::before, .oben-rechts::before {
+  background-image: radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%);
+  background-size: 8.0% 8.0%;
+  background-repeat: no-repeat;
+  background-position: 10.9% -0.0%, 45.7% 5.4%, 80.4% 12.0%, 39.1% 28.2%, 65.2% 52.2%, 2.1% 22.8%, 8.7% 60.9%, 19.6% 19.6%;
+}
+.oben-links::after, .oben-rechts::after {
+  background-image: radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%);
+  background-size: 8.0% 8.0%;
+  background-repeat: no-repeat;
+  background-position: 28.2% 2.1%, 63.0% 8.7%, 95.6% 16.3%, 52.2% 39.1%, 73.9% 63.0%, 4.4% 44.6%, 15.2% 8.7%, 58.7% 23.9%;
+}
+.unten-links::before, .unten-rechts::before {
+  background-image: radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%);
+  background-size: 8.0% 8.0%;
+  background-repeat: no-repeat;
+  background-position: 16.3% 2.1%, 7.6% 26.1%, 73.9% 37.0%, 47.8% 63.0%, 97.9% 80.4%, 55.4% 39.1%;
+}
+.unten-links::after, .unten-rechts::after {
+  background-image: radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%), radial-gradient(circle, #fffdf0 0 14%, #ffe14d 26%, #ffc400 38%, rgba(255,196,0,0.45) 52%, transparent 70%);
+  background-size: 8.0% 8.0%;
+  background-repeat: no-repeat;
+  background-position: 12.0% 13.0%, 26.1% 45.7%, 60.9% 50.0%, 89.1% 82.6%, 34.8% 71.8%, 3.3% 47.8%;
+}
+@keyframes funkeln { from { opacity: 1; } to { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .ecke::before, .ecke::after { animation: none; } }
+
 /* Ansichten: Startseite und Produktseiten. Es ist immer nur eine sichtbar. */
 .ansicht[hidden] { display: none; }
 
