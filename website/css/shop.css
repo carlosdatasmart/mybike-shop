@@ -1244,13 +1244,14 @@ body[data-ki-bilder="an"] .ki-hinweis { display: block; }
   background: var(--karte); color: #f2f2f2;
   border: 1px solid var(--gold); border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.6);
   overflow: hidden;
+  padding: 0; /* Chatfenster ist ein <section>: ohne das erbt es 30–40 px Rand (schwarzer Rahmen) */
 }
 .chat-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 10px 14px; border-bottom: 1px solid var(--gold-dunkel); }
 .chat-kopf h2 { font-size: 1.05rem; color: var(--gold-hell); margin: 0; text-align: left; }
 .chat-schliessen { background: none; border: none; color: var(--gold-hell); font-size: 1.6rem;
   line-height: 1; cursor: pointer; min-width: 44px; min-height: 44px; }
-.chat-hinweis { padding: 14px; overflow-y: auto; }
+.chat-hinweis { flex: 1; padding: 14px; overflow-y: auto; } /* KI-Hinweis füllt das Fenster */
 .chat-hinweis p { font-size: 0.92rem; line-height: 1.5; margin: 0 0 10px; }
 .chat-hinweis .button { width: 100%; }
 .chat-verlauf { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
