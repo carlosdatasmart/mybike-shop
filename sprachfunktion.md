@@ -57,6 +57,13 @@ sequenceDiagram
 6. **Senden:** wie bisher. Beim Senden und beim Schließen des Chats wird eine laufende Erkennung mit `abort()`
    verworfen, damit kein spätes Ergebnis ins leere Feld rutscht.
 7. **Fehler:** `onerror` zeigt eine deutsche Meldung im Chat (Klasse `chat-fehler`); Tippen geht immer weiter.
+8. **Absicherung (16.12.2026, nach Test auf Android):** Chrome auf Android meldete die Erkennung auf dem Gerät als
+   verfügbar, startete dann aber nicht – ohne Fehler, es passierte „nichts“. Darum:
+   - sofort Status „Mikrofon wird gestartet …“,
+   - startet die Erkennung nicht in **5 Sekunden**, wird sie abgebrochen,
+   - scheitert der Versuch **auf dem Gerät**, startet der Chat einmal die **normale** Erkennung (für den Rest des Besuchs),
+   - klappt auch das nicht: Meldung „Die Spracherkennung ist nicht gestartet …“,
+   - 🎤 bricht auch während des Startens ab.
 
 | Fehlercode | Meldung (gekürzt) |
 |---|---|
@@ -136,6 +143,11 @@ gleich, weil nur Text ankommt (Kostenbremse 500 Zeichen gilt weiter).
 | Feld nach dem Senden leer (kein spätes Ergebnis) | ✅ |
 | 320 px Breite: alles sichtbar, kein seitliches Scrollen | ✅ |
 | Keine Konsolenfehler, keine CSP-Meldung | ✅ |
+| Android + Chrome, echtes Mikrofon (16.12.) | ✅ (von mir getestet, nach erstem Fehlversuch) |
+| Simuliert: Erkennung auf dem Gerät hängt → nach 5 s normale Erkennung → Text im Feld | ✅ |
+| Simuliert: Erkennung auf dem Gerät meldet Fehler → normale Erkennung → Text im Feld | ✅ |
+| Simuliert: nichts startet → klare Meldung statt Stille | ✅ |
+| Simuliert: normales Gerät ohne lokale Erkennung → unverändert | ✅ |
 
 ## 9. So testest du selbst
 

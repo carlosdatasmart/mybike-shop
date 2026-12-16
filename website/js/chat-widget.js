@@ -327,7 +327,7 @@
         .catch(() => {});
     }
     mikro.addEventListener("click", () => {
-      if (hoertZu) { spracheStoppen(); return; }
+      if (hoertZu || erkennung) { spracheStoppen(); return; }   // auch während des Startens abbrechbar
       if (!hinweisGelesen) { sprachHinweis.hidden = false; sprachOk.focus(); return; }
       spracheStarten();
     });
@@ -342,24 +342,38 @@
     });
   }
 
-  function spracheStarten() {
-    if (hoertZu || wartet) return;
-    erkennung = new Erkennung();
-    erkennung.lang = "de-DE";
-    erkennung.interimResults = true;      // Zwischenergebnisse live im Feld zeigen
-    erkennung.continuous = false;         // nach einer Sprechpause von selbst aufhören
-    erkennung.maxAlternatives = 1;
-    if (aufDemGeraet && "processLocally" in erkennung) erkennung.processLocally = true;
+  // lokal = Erkennung auf dem Gerät versuchen. Manche Browser (z. B. Chrome auf Android) melden sie als
+  // verfügbar, starten dann aber nicht – ohne Fehler. Darum: Zeitgrenze und Rückfall auf die normale Erkennung.
+  function spracheStarten(lokal = aufDemGeraet) {
+    if (hoertZu || wartet || erkennung) return;
+    const diese = new Erkennung();
+    erkennung = diese;
+    diese.lang = "de-DE";
+    diese.interimResults = true;          // Zwischenergebnisse live im Feld zeigen
+    diese.continuous = false;             // nach einer Sprechpause von selbst aufhören
+    diese.maxAlternatives = 1;
+    const mitLokal = lokal && "processLocally" in diese;
+    if (mitLokal) diese.processLocally = true;
 
     const vorher = eingabe.value.trim();  // schon Getipptes bleibt stehen
-    erkennung.onstart = () => {
+    let gestartet = false;
+    let fehlerGezeigt = false;
+    let nochmalOhneLokal = false;
+    sprachStatus.textContent = "Mikrofon wird gestartet …";
+
+    // Startet die Erkennung nicht innerhalb von 5 Sekunden, abbrechen (onend entscheidet, wie es weitergeht)
+    const wachhund = setTimeout(() => { if (!gestartet) diese.abort(); }, 5000);
+
+    diese.onstart = () => {
+      gestartet = true;
+      clearTimeout(wachhund);
       hoertZu = true;
       mikro.setAttribute("aria-pressed", "true");
       mikro.setAttribute("aria-label", "Zuhören beenden");
       mikro.title = "Zuhören beenden";
       sprachStatus.textContent = "Ich höre zu …";
     };
-    erkennung.onresult = (e) => {
+    diese.onresult = (e) => {
       let gesprochen = "";
       for (const ergebnis of e.results) gesprochen += ergebnis[0].transcript;
       // Nur als Text ins Feld (value), nie als HTML; höchstens 500 Zeichen wie beim Tippen
@@ -367,14 +381,28 @@
       eingabe.value = eingabe.value.slice(0, MAX_ZEICHEN);
       zaehlerAnpassen();
     };
-    erkennung.onerror = (e) => {
+    diese.onerror = (e) => {
       if (e.error === "aborted") return;
+      // Auf dem Gerät fehlgeschlagen (nicht wegen Erlaubnis oder Stille)? Dann einmal normal versuchen.
+      if (mitLokal && !["not-allowed", "no-speech"].includes(e.error)) { nochmalOhneLokal = true; return; }
+      fehlerGezeigt = true;
       blase("assistant", FEHLER_TEXT[e.error] || "Die Spracherkennung hat nicht geklappt. Bitte tippe deine Frage.",
         false, "chat-fehler");
     };
-    erkennung.onend = () => {
+    diese.onend = () => {
+      clearTimeout(wachhund);
       hoertZu = false;
       erkennung = null;
+      if (!gestartet && mitLokal && !fehlerGezeigt) nochmalOhneLokal = true;
+      if (nochmalOhneLokal && diese.onresult) {   // onresult = null heißt: verworfen (Senden/Schließen)
+        aufDemGeraet = false;                     // für den Rest des Besuchs nur noch normale Erkennung
+        spracheStarten(false);
+        return;
+      }
+      if (!gestartet && !fehlerGezeigt && diese.onresult) {
+        blase("assistant", "Die Spracherkennung ist nicht gestartet. Bitte versuch es noch einmal oder tippe deine Frage.",
+          false, "chat-fehler");
+      }
       mikro.setAttribute("aria-pressed", "false");
       mikro.setAttribute("aria-label", "Frage einsprechen");
       mikro.title = "Frage einsprechen";
@@ -382,9 +410,11 @@
       eingabe.focus();
     };
     try {
-      erkennung.start();
+      diese.start();
     } catch {
+      clearTimeout(wachhund);
       erkennung = null;
+      sprachStatus.textContent = "";
       blase("assistant", "Die Spracherkennung konnte nicht starten. Bitte tippe deine Frage.", false, "chat-fehler");
     }
   }
