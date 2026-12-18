@@ -282,3 +282,26 @@ FORMAT
 
 Hinweis beim Einrichten: Der erste Klick auf „Deploy updates“ kam wieder nicht an (das schmale Browserfenster
 versteckte den Knopf). Erst die Prüfung „ohne Admin → 403“ hat gezeigt, dass die neue Fassung läuft.
+
+## Bonus 3: Antwort per E-Mail senden (Brevo) – Tests
+
+Ablauf: Admin holt den Antwortvorschlag, füllt Platzhalter aus, klickt „Per E-Mail senden …“ und bestätigt im Kasten
+„Ja, jetzt senden“. Die Funktion prüft `is_admin()`, nimmt Name und E-Mail **aus der Datenbank** und sendet über Brevo.
+Schlüssel und Absender nur als Secrets in Supabase (`BREVO_API_KEY`, `BREVO_ABSENDER`).
+
+| Nr. | Test | Erwartet | Ergebnis (18.12.2026) |
+|---|---|---|---|
+| T30 | Senden ohne Admin-Anmeldung | 403 „Nur für Admins.“ | ☑ |
+| T31 | Text mit Platzhalter `[…]` | wird nicht gesendet (Seite **und** Funktion prüfen) | ☑ 400 bzw. Hinweis im Dashboard |
+| T32 | Bestätigung | erst nach „Ja, jetzt senden“; „Abbrechen“ sendet nichts | ☑ |
+| T33 | Brevo lehnt ab | klare Meldung mit Brevos Grund, nichts als erledigt markiert | ☑ „Key not found“, dann „unrecognised IP address“ |
+| T34 | Echter Versand an eigene Testadresse | „Gesendet ✓“, Anfrage danach `erledigt` | ☑ Anfrage 4 |
+
+Was beim Einrichten schiefging (gut für die Präsentation):
+- **Bestätigungsfenster:** `confirm()` wird von manchen Browsern blockiert (im App-Browser automatisch „Abbrechen“).
+  Lösung: Bestätigung als Kasten direkt auf der Seite.
+- **Spam-Falle:** Das unsichtbare Feld hieß `website` und wurde vom Autofill des Browsers ausgefüllt – echte Anfragen
+  wurden still verworfen. Lösung: Feld ohne Bedeutung (`mb-feld-7`).
+- **Brevo 401 „Key not found“:** falscher Schlüssel (nötig ist ein API-Schlüssel `xkeysib-…`, kein SMTP-Schlüssel).
+- **Brevo 401 „unrecognised IP address“:** Supabase sendet von wechselnden Adressen. In Brevo unter
+  Sicherheit → Autorisierte IPs die Sperre **nur für API-Schlüssel** ausgeschaltet; Schutz bleibt der Schlüssel in Supabase.
